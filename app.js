@@ -1,4 +1,76 @@
-// Base de datos de los lugares más transcurridos de Villa Carlos Paz
+// =========================================================
+// 1. GESTIÓN DE MODO OSCURO (Persistencia + Preferencia OS)
+// =========================================================
+const htmlElement = document.documentElement;
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+
+function applyTheme(theme) {
+    htmlElement.setAttribute("data-theme", theme);
+    localStorage.setItem("vcp-theme", theme);
+    if (theme === "dark") {
+        themeIcon.classList.replace("fa-moon", "fa-sun");
+    } else {
+        themeIcon.classList.replace("fa-sun", "fa-moon");
+    }
+}
+
+// Cargar tema guardado o detectar preferencia del dispositivo
+const savedTheme = localStorage.getItem("vcp-theme");
+const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+
+themeToggle.addEventListener("click", () => {
+    const current = htmlElement.getAttribute("data-theme");
+    applyTheme(current === "dark" ? "light" : "dark");
+});
+
+// =========================================================
+// 2. EFECTOS CINEMATOGRÁFICOS AL DESLIZAR (Scroll + Parallax)
+// =========================================================
+const scrollProgress = document.getElementById("scrollProgress");
+const navbar = document.getElementById("navbar");
+const heroBg = document.getElementById("heroBg");
+
+window.addEventListener("scroll", () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+
+    // Barra superior de lectura
+    scrollProgress.style.width = `${scrollPercent}%`;
+
+    // Sombra dinámica en navbar
+    if (scrollTop > 20) {
+        navbar.classList.add("scrolled");
+    } else {
+        navbar.classList.remove("scrolled");
+    }
+
+    // Parallax suave en imagen de portada
+    if (heroBg && scrollTop < window.innerHeight) {
+        heroBg.style.transform = `translateY(${scrollTop * 0.28}px) scale(1.06)`;
+    }
+}, { passive: true });
+
+// Observador de intersección para revelar elementos al hacer scroll
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.12,
+    rootMargin: "0px 0px -40px 0px"
+});
+
+document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+// =========================================================
+// 3. BASE DE DATOS DE LUGARES DE VILLA CARLOS PAZ
+// =========================================================
 const lugaresVCP = [
     {
         nombre: "Cerro de la Cruz (Monumento a la Cruz)",
@@ -170,7 +242,9 @@ const lugaresVCP = [
     }
 ];
 
-// Planes dinámicos: "¿Qué hacer primero?"
+// =========================================================
+// 4. PLANES DINÁMICOS: "¿QUÉ HACER PRIMERO?"
+// =========================================================
 const planesRecomendados = {
     dia1: [
         {
@@ -254,7 +328,9 @@ const planesRecomendados = {
     ]
 };
 
-// Renderizar tarjetas de lugares
+// =========================================================
+// 5. RENDERIZADO DE LUGARES Y FILTROS
+// =========================================================
 const placesGrid = document.getElementById("placesGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const searchInput = document.getElementById("searchInput");
@@ -272,12 +348,12 @@ function renderPlaces() {
     });
 
     if (filtered.length === 0) {
-        placesGrid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: #64748b; padding: 40px;">No se encontraron lugares con ese criterio. Probá otra categoría o búsqueda.</p>`;
+        placesGrid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">No se encontraron lugares con ese criterio. Probá otra categoría o búsqueda.</p>`;
         return;
     }
 
-    placesGrid.innerHTML = filtered.map(lugar => `
-        <article class="place-card">
+    placesGrid.innerHTML = filtered.map((lugar, index) => `
+        <article class="place-card" style="animation-delay: ${Math.min(index * 0.06, 0.4)}s">
             <div class="place-img-wrapper">
                 <span class="category-tag">${lugar.categoriaLabel}</span>
                 <img src="${lugar.imagen}" alt="${lugar.nombre}" loading="lazy">
@@ -305,7 +381,6 @@ function renderPlaces() {
     `).join("");
 }
 
-// Eventos de filtros
 filterButtons.forEach(btn => {
     btn.addEventListener("click", () => {
         filterButtons.forEach(b => b.classList.remove("active"));
@@ -315,13 +390,14 @@ filterButtons.forEach(btn => {
     });
 });
 
-// Evento de búsqueda
 searchInput.addEventListener("input", (e) => {
     currentSearch = e.target.value.toLowerCase().trim();
     renderPlaces();
 });
 
-// Renderizar Planificador Dinámico
+// =========================================================
+// 6. PLANIFICADOR DINÁMICO Y MENÚ MÓVIL
+// =========================================================
 const plannerResult = document.getElementById("plannerResult");
 const tabButtons = document.querySelectorAll(".tab-btn");
 
@@ -347,7 +423,7 @@ tabButtons.forEach(btn => {
     });
 });
 
-// Menú móvil
+// Menú móvil desplegable y cierre automático al tocar un enlace
 const menuToggle = document.getElementById("menuToggle");
 const navLinks = document.getElementById("navLinks");
 
@@ -355,6 +431,12 @@ menuToggle.addEventListener("click", () => {
     navLinks.classList.toggle("active");
 });
 
-// Inicializar
+navLinks.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+        navLinks.classList.remove("active");
+    });
+});
+
+// Inicializar vistas
 renderPlan("dia1");
 renderPlaces();
