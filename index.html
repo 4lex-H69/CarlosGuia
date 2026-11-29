@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -15,6 +15,20 @@
     <!-- Barra de progreso de lectura superior -->
     <div class="scroll-progress" id="scrollProgress"></div>
 
+    <!-- Audio ambiental (colocá tu archivo musica.mp3 en la carpeta o usá el enlace de respaldo) -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="musica.mp3" type="audio/mpeg">
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Control flotante de música -->
+    <div class="music-widget" id="musicWidget">
+        <button id="musicToggleBtn" class="music-btn" aria-label="Reproducir o pausar música ambiental">
+            <i class="fa-solid fa-volume-xmark" id="musicIcon"></i>
+            <span id="musicLabel">Activar Música</span>
+        </button>
+    </div>
+
     <!-- Navegación -->
     <header class="navbar" id="navbar">
         <div class="container nav-content">
@@ -23,14 +37,18 @@
             </a>
 
             <nav class="nav-links" id="navLinks">
-                <a href="#planificador">¿Qué hacer primero?</a>
+                <a href="#como-usar">¿Cómo usar la web?</a>
                 <a href="#lugares">Explorar Lugares</a>
-                <a href="#seguridad">Seguridad y Prevención</a>
+                <a href="#planificador">¿Qué hacer primero?</a>
+                <a href="#seguridad">Seguridad</a>
             </nav>
 
             <div class="nav-actions">
+                <button class="font-toggle" id="fontToggle" aria-label="Aumentar tamaño de letra" title="Letra Grande para lectura fácil">
+                    <i class="fa-solid fa-text-height"></i>
+                </button>
                 <button class="theme-toggle" id="themeToggle" aria-label="Cambiar modo oscuro/claro" title="Modo Oscuro / Claro">
-                    <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    <i class="fa-solid fa-sun" id="themeIcon"></i>
                 </button>
                 <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
                     <i class="fa-solid fa-bars"></i>
@@ -39,27 +57,129 @@
         </div>
     </header>
 
-    <!-- Hero Banner con Parallax -->
+    <!-- Hero Banner con Parallax y Destellos -->
     <section class="hero" id="hero">
         <div class="hero-bg" id="heroBg"></div>
         <div class="hero-overlay"></div>
+        <div class="hero-glow"></div>
         <div class="container hero-content">
-            <span class="badge animate-hero">Córdoba, Argentina</span>
+            <span class="badge animate-hero">Córdoba, Argentina · Guía Oficial Interactiva</span>
             <h1 class="animate-hero delay-1">Descubrí Villa Carlos Paz</h1>
-            <p class="animate-hero delay-2">Tu guía definitiva con mapas directos, contactos verificados, vida nocturna, gastronomía y consejos esenciales para disfrutar las sierras con total seguridad.</p>
+            <p class="animate-hero delay-2">Ubicaciones exactas en Google Maps, teléfonos directos, teatros, discos, comercios y consejos de seguridad pensados para toda la familia.</p>
             <div class="hero-buttons animate-hero delay-3">
                 <a href="#lugares" class="btn btn-primary">
-                    <i class="fa-solid fa-compass"></i> Explorar Puntos Clave
+                    <i class="fa-solid fa-magnifying-glass-location"></i> Buscar Lugares
                 </a>
-                <a href="#planificador" class="btn btn-outline">
-                    <i class="fa-solid fa-route"></i> Armar mi Recorrido
+                <a href="#como-usar" class="btn btn-outline">
+                    <i class="fa-solid fa-circle-question"></i> ¿Cómo usar esta guía?
                 </a>
             </div>
         </div>
-        <a href="#planificador" class="scroll-indicator" aria-label="Deslizar hacia abajo">
-            <span>Deslizá</span>
-            <i class="fa-solid fa-chevron-down"></i>
-        </a>
+    </section>
+
+    <!-- Guía Visual Simple para Adultos Mayores -->
+    <section id="como-usar" class="section guide-seniors-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="badge badge-info">Instrucciones Simples</span>
+                <h2>¿Cómo usar esta página paso a paso?</h2>
+                <p>Si es tu primera vez usando esta guía en el celular o computadora, seguí estos 4 pasos sencillos:</p>
+            </div>
+
+            <div class="senior-steps-grid">
+                <div class="senior-card reveal">
+                    <div class="senior-number">1</div>
+                    <div class="senior-icon"><i class="fa-solid fa-hand-pointer"></i></div>
+                    <h3>Elegí qué estás buscando</h3>
+                    <p>Bajá hasta la sección <strong>"Lugares Más Transcurridos"</strong> y tocá uno de los botones grandes (por ejemplo: <em>Restaurants, Plazas, La Cruz o Supermercados</em>).</p>
+                </div>
+
+                <div class="senior-card reveal">
+                    <div class="senior-number">2</div>
+                    <div class="senior-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <h3>Tocá el botón azul "Google Maps"</h3>
+                    <p>En cada lugar vas a ver un botón azul que dice <strong>Google Maps</strong>. Al tocarlo, se abre automáticamente el mapa en tu celular para guiarte hasta la puerta.</p>
+                </div>
+
+                <div class="senior-card reveal">
+                    <div class="senior-number">3</div>
+                    <div class="senior-icon"><i class="fa-solid fa-phone-volume"></i></div>
+                    <h3>Llamá con un solo toque</h3>
+                    <p>Si querés consultar horarios o reservar una mesa, tocá el botón <strong>"Llamar"</strong> y tu teléfono marcará el número sin que tengas que anotarlo.</p>
+                </div>
+
+                <div class="senior-card reveal">
+                    <div class="senior-number">4</div>
+                    <div class="senior-icon"><i class="fa-solid fa-text-height"></i></div>
+                    <h3>Agrandá la letra si lo necesitás</h3>
+                    <p>Arriba a la derecha tenés un botón con el símbolo <strong>T↕</strong> para agrandar todas las letras de la pantalla y leer con total comodidad.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Directorio de Lugares (Buscador ARRIBA + Botones Medianos Visibles DEBAJO) -->
+    <section id="lugares" class="section places-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Lugares Más Transcurridos</h2>
+                <p>Escribí el nombre de un lugar en el buscador o tocá una categoría para filtrar al instante.</p>
+            </div>
+
+            <!-- 1. BARRA DE BUSCADOR AL INICIO -->
+            <div class="search-box reveal">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Escribí aquí para buscar: Luxor, Zebra, Khalama, La Cruz, Junior B...">
+                <button type="button" id="clearSearchBtn" class="clear-search" aria-label="Borrar búsqueda" style="display: none;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 2. BOTONES DE ACCESO RÁPIDO MEDIANOS Y VISIBLES POR DEBAJO -->
+            <div class="filter-bar reveal" id="filterBar">
+                <button class="filter-btn active" data-category="todos">
+                    <i class="fa-solid fa-border-all"></i> Todos
+                </button>
+                <button class="filter-btn" data-category="la-cruz">
+                    <i class="fa-solid fa-cross"></i> La Cruz
+                </button>
+                <button class="filter-btn" data-category="zonas-turisticas">
+                    <i class="fa-solid fa-camera"></i> Zonas Turísticas
+                </button>
+                <button class="filter-btn" data-category="miradores">
+                    <i class="fa-solid fa-binoculars"></i> Miradores
+                </button>
+                <button class="filter-btn" data-category="plazas">
+                    <i class="fa-solid fa-tree"></i> Plazas
+                </button>
+                <button class="filter-btn" data-category="restaurants">
+                    <i class="fa-solid fa-utensils"></i> Restaurants
+                </button>
+                <button class="filter-btn" data-category="comidas">
+                    <i class="fa-solid fa-fire-burner"></i> Comidas
+                </button>
+                <button class="filter-btn" data-category="comida-rapida">
+                    <i class="fa-solid fa-burger"></i> Comida Rápida
+                </button>
+                <button class="filter-btn" data-category="bares">
+                    <i class="fa-solid fa-beer-mug-empty"></i> Bares
+                </button>
+                <button class="filter-btn" data-category="disco">
+                    <i class="fa-solid fa-music"></i> Disco / Teatros
+                </button>
+                <button class="filter-btn" data-category="supermercados">
+                    <i class="fa-solid fa-cart-shopping"></i> Supermercados
+                </button>
+                <button class="filter-btn" data-category="kioscos">
+                    <i class="fa-solid fa-store"></i> Kioscos
+                </button>
+            </div>
+
+            <!-- Grilla de Tarjetas -->
+            <div class="places-grid" id="placesGrid">
+                <!-- Se genera dinámicamente desde app.js -->
+            </div>
+        </div>
     </section>
 
     <!-- Guía Dinámica: ¿Qué hacer primero? -->
@@ -67,7 +187,7 @@
         <div class="container">
             <div class="section-header reveal">
                 <h2>Guía Dinámica: ¿Qué hacer primero?</h2>
-                <p>Seleccioná tu estilo de viaje o el tiempo que tenés disponible para ver la ruta recomendada paso a paso.</p>
+                <p>Seleccioná tu estilo de paseo para ver el recorrido recomendado horario por horario.</p>
             </div>
 
             <div class="planner-tabs reveal">
@@ -91,50 +211,13 @@
         </div>
     </section>
 
-    <!-- Directorio de Lugares por Categoría -->
-    <section id="lugares" class="section places-section">
-        <div class="container">
-            <div class="section-header reveal">
-                <h2>Lugares Más Transcurridos</h2>
-                <p>Filtrá por categoría para encontrar ubicaciones exactas en Google Maps y contactos directos.</p>
-            </div>
-
-            <!-- Barra de Filtros (Scroll horizontal fluido en móvil) -->
-            <div class="filter-wrapper reveal">
-                <div class="filter-bar" id="filterBar">
-                    <button class="filter-btn active" data-category="todos">Todos</button>
-                    <button class="filter-btn" data-category="la-cruz"><i class="fa-solid fa-cross"></i> La Cruz</button>
-                    <button class="filter-btn" data-category="zonas-turisticas"><i class="fa-solid fa-camera"></i> Zonas Turísticas</button>
-                    <button class="filter-btn" data-category="miradores"><i class="fa-solid fa-binoculars"></i> Miradores</button>
-                    <button class="filter-btn" data-category="plazas"><i class="fa-solid fa-tree"></i> Plazas</button>
-                    <button class="filter-btn" data-category="restaurants"><i class="fa-solid fa-utensils"></i> Restaurants</button>
-                    <button class="filter-btn" data-category="comidas"><i class="fa-solid fa-fire-burner"></i> Comidas / Parrillas</button>
-                    <button class="filter-btn" data-category="comida-rapida"><i class="fa-solid fa-burger"></i> Comida Rápida</button>
-                    <button class="filter-btn" data-category="bares"><i class="fa-solid fa-beer-mug-empty"></i> Bares</button>
-                    <button class="filter-btn" data-category="disco"><i class="fa-solid fa-music"></i> Disco / Boliches</button>
-                </div>
-            </div>
-
-            <!-- Buscador Rápido -->
-            <div class="search-box reveal">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" placeholder="Buscar: Reloj Cucú, Keops, Junior B, La Cruz...">
-            </div>
-
-            <!-- Grilla de Tarjetas -->
-            <div class="places-grid" id="placesGrid">
-                <!-- Se genera dinámicamente desde app.js -->
-            </div>
-        </div>
-    </section>
-
     <!-- Seguridad, Siniestros y Prevención -->
     <section id="seguridad" class="section safety-section">
         <div class="container">
             <div class="section-header reveal">
                 <span class="badge badge-warning">Información Vital</span>
                 <h2>Cómo ir seguros y prevenir siniestros en Carlos Paz</h2>
-                <p>Las sierras y el movimiento turístico requieren precauciones clave. Tocá cualquier tarjeta para llamar en caso de urgencia.</p>
+                <p>Tocá cualquiera de los botones rojos para llamar de inmediato en caso de emergencia.</p>
             </div>
 
             <!-- Números de Emergencia Rápidos -->
@@ -180,19 +263,19 @@
                 <div class="safety-card reveal">
                     <div class="safety-icon"><i class="fa-solid fa-car-burst"></i></div>
                     <h3>Tránsito en Av. San Martín, Costanera y Ruta 38</h3>
-                    <p><strong>Cómo evitar siniestros:</strong> En temporada y fines de semana hay alto flujo peatonal. Respetá las sendas peatonales en el centro y Puente Uruguay. En moto o auto, extremá precaución en las curvas de la Costanera y rotondas; recordá que en Córdoba rige <strong>Alcohol Cero al volante</strong>.</p>
+                    <p><strong>Cómo evitar siniestros:</strong> En temporada y fines de semana hay alto flujo peatonal. Respetá las sendas peatonales en el centro y Puente Uruguay. En moto o auto, extremá precaución en las curvas de la Costanera y rotondas; en Córdoba rige <strong>Alcohol Cero al volante</strong>.</p>
                 </div>
 
                 <div class="safety-card reveal">
                     <div class="safety-icon"><i class="fa-solid fa-person-hiking"></i></div>
                     <h3>Ascenso seguro al Cerro de la Cruz</h3>
-                    <p><strong>Cómo evitar golpes de calor o extravíos:</strong> Subí únicamente por el sendero demarcado entre las 8:00 y las 18:30 (evitá el mediodía en verano). Llevá al menos 1.5 litros de agua por persona, calzado cerrado con buen agarre y protector solar.</p>
+                    <p><strong>Cómo evitar golpes de calor o extravíos:</strong> Subí únicamente por el sendero demarcado entre las 8:00 y las 18:30. Llevá al menos 1.5 litros de agua por persona, calzado cerrado con buen agarre y protector solar.</p>
                 </div>
 
                 <div class="safety-card reveal">
                     <div class="safety-icon"><i class="fa-solid fa-lock"></i></div>
                     <h3>Cuidado de pertenencias en zonas concurridas</h3>
-                    <p><strong>Prevención urbana:</strong> En la Peatonal (9 de Julio y General Paz), salida de boliches o balnearios, no dejes mochilas ni celulares sin supervisión. Estacioná vehículos en zonas iluminadas o estacionamientos habilitados sin objetos a la vista.</p>
+                    <p><strong>Prevención urbana:</strong> En la Peatonal (9 de Julio y General Paz), salida de espectáculos o balnearios, no dejes mochilas ni celulares sin supervisión. Estacioná vehículos en zonas iluminadas sin objetos a la vista.</p>
                 </div>
             </div>
         </div>
@@ -203,7 +286,7 @@
         <div class="container footer-content">
             <div>
                 <h3><i class="fa-solid fa-mountain-sun"></i> VCP Guía Turística</h3>
-                <p>Información actualizada de Villa Carlos Paz, Valle de Punilla, Córdoba.</p>
+                <p>Villa Carlos Paz, Valle de Punilla, Córdoba, Argentina.</p>
             </div>
             <div class="footer-links">
                 <a href="https://www.villacarlospaz.gov.ar/" target="_blank" rel="noopener">Secretaría de Turismo Oficial</a>
