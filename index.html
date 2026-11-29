@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Guía Turística Villa Carlos Paz | Experiencias, Rutas y Seguridad</title>
+    <meta name="theme-color" content="#080c14">
+    <meta name="description" content="Guía turística interactiva de Villa Carlos Paz con GPS directo, horarios en vivo, WhatsApp, emergencias y modo sin conexión.">
+    <title>Guía Turística Villa Carlos Paz | GPS, Horarios y Seguridad</title>
+    <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,18 +18,27 @@
     <!-- Barra de progreso de lectura superior -->
     <div class="scroll-progress" id="scrollProgress"></div>
 
-    <!-- Audio ambiental (colocá tu archivo musica.mp3 en la carpeta o usá el enlace de respaldo) -->
+    <!-- Audio ambiental de la web (suena en conjunto con el video silencioso) -->
     <audio id="bgMusic" loop preload="auto">
         <source src="musica.mp3" type="audio/mpeg">
         <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- Control flotante de música -->
-    <div class="music-widget" id="musicWidget">
+    <!-- Control flotante de música + Instalar App -->
+    <div class="floating-controls">
         <button id="musicToggleBtn" class="music-btn" aria-label="Reproducir o pausar música ambiental">
             <i class="fa-solid fa-volume-xmark" id="musicIcon"></i>
             <span id="musicLabel">Activar Música</span>
         </button>
+        <button id="installAppBtn" class="install-btn" style="display: none;" aria-label="Instalar aplicación en el celular">
+            <i class="fa-solid fa-download"></i>
+            <span>Instalar App</span>
+        </button>
+    </div>
+
+    <!-- Banner de aviso sin internet -->
+    <div class="offline-banner" id="offlineBanner" style="display: none;">
+        <i class="fa-solid fa-wifi"></i> Estás sin conexión a internet: podés seguir viendo teléfonos de emergencia, direcciones y horarios guardados.
     </div>
 
     <!-- Navegación -->
@@ -37,6 +49,7 @@
             </a>
 
             <nav class="nav-links" id="navLinks">
+                <a href="#vista-aerea">Vista Aérea</a>
                 <a href="#como-usar">¿Cómo usar la web?</a>
                 <a href="#lugares">Explorar Lugares</a>
                 <a href="#planificador">¿Qué hacer primero?</a>
@@ -57,22 +70,45 @@
         </div>
     </header>
 
-    <!-- Hero Banner con Parallax y Destellos -->
+    <!-- Hero Banner con Parallax -->
     <section class="hero" id="hero">
         <div class="hero-bg" id="heroBg"></div>
         <div class="hero-overlay"></div>
         <div class="hero-glow"></div>
         <div class="container hero-content">
-            <span class="badge animate-hero">Córdoba, Argentina · Guía Oficial Interactiva</span>
+            <span class="badge animate-hero">Córdoba, Argentina · Funciona sin conexión</span>
             <h1 class="animate-hero delay-1">Descubrí Villa Carlos Paz</h1>
-            <p class="animate-hero delay-2">Ubicaciones exactas en Google Maps, teléfonos directos, teatros, discos, comercios y consejos de seguridad pensados para toda la familia.</p>
+            <p class="animate-hero delay-2">Rutas GPS directas desde donde estés parado, horarios abiertos en tiempo real, WhatsApp directo y consejos esenciales para disfrutar las sierras.</p>
             <div class="hero-buttons animate-hero delay-3">
                 <a href="#lugares" class="btn btn-primary">
-                    <i class="fa-solid fa-magnifying-glass-location"></i> Buscar Lugares
+                    <i class="fa-solid fa-location-arrow"></i> Ir a Lugares y GPS
                 </a>
                 <a href="#como-usar" class="btn btn-outline">
                     <i class="fa-solid fa-circle-question"></i> ¿Cómo usar esta guía?
                 </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Video Aéreo MP4 con Iluminación Dinámica -->
+    <!-- Sección Video Aéreo MP4 con Iluminación Dinámica -->
+    <section id="vista-aerea" class="section video-showcase-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="badge badge-info"><i class="fa-solid fa-film"></i> Vista Panorámica</span>
+                <h2>Villa Carlos Paz desde el Aire</h2>
+                <p>Recorrido visual en bucle acompañado por la música ambiental de la guía.</p>
+            </div>
+
+            <div class="ambient-stage reveal" id="videoWrapper">
+                <!-- Lienzo de iluminación dinámica en tiempo real -->
+                <canvas id="ambientCanvas" class="ambient-glow-canvas" width="64" height="36" aria-hidden="true"></canvas>
+
+                <div class="video-cinema-card">
+                    <div class="video-responsive" id="videoContainer">
+                        <video id="vcpVideo" src="video.mp4" autoplay muted loop playsinline preload="auto"></video>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -83,7 +119,7 @@
             <div class="section-header reveal">
                 <span class="badge badge-info">Instrucciones Simples</span>
                 <h2>¿Cómo usar esta página paso a paso?</h2>
-                <p>Si es tu primera vez usando esta guía en el celular o computadora, seguí estos 4 pasos sencillos:</p>
+                <p>Pensada para que cualquier persona pueda moverse por Carlos Paz sin complicaciones:</p>
             </div>
 
             <div class="senior-steps-grid">
@@ -91,28 +127,28 @@
                     <div class="senior-number">1</div>
                     <div class="senior-icon"><i class="fa-solid fa-hand-pointer"></i></div>
                     <h3>Elegí qué estás buscando</h3>
-                    <p>Bajá hasta la sección <strong>"Lugares Más Transcurridos"</strong> y tocá uno de los botones grandes (por ejemplo: <em>Restaurants, Plazas, La Cruz o Supermercados</em>).</p>
+                    <p>Bajá hasta <strong>"Lugares Más Transcurridos"</strong> y tocá uno de los botones medianos (por ejemplo: <em>Restaurants, Plazas, La Cruz o Supermercados</em>).</p>
                 </div>
 
                 <div class="senior-card reveal">
                     <div class="senior-number">2</div>
-                    <div class="senior-icon"><i class="fa-solid fa-map-location-dot"></i></div>
-                    <h3>Tocá el botón azul "Google Maps"</h3>
-                    <p>En cada lugar vas a ver un botón azul que dice <strong>Google Maps</strong>. Al tocarlo, se abre automáticamente el mapa en tu celular para guiarte hasta la puerta.</p>
+                    <div class="senior-icon"><i class="fa-solid fa-route"></i></div>
+                    <h3>Tocá el botón azul "Cómo llegar"</h3>
+                    <p>Al tocar <strong>Cómo llegar</strong>, tu celular abre el GPS ya configurado desde el lugar exacto donde estás parado hasta la puerta del destino.</p>
                 </div>
 
                 <div class="senior-card reveal">
                     <div class="senior-number">3</div>
-                    <div class="senior-icon"><i class="fa-solid fa-phone-volume"></i></div>
-                    <h3>Llamá con un solo toque</h3>
-                    <p>Si querés consultar horarios o reservar una mesa, tocá el botón <strong>"Llamar"</strong> y tu teléfono marcará el número sin que tengas que anotarlo.</p>
+                    <div class="senior-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                    <h3>Escribí por WhatsApp o Llamá</h3>
+                    <p>Podés tocar el botón verde <strong>WhatsApp</strong> (ya tiene el mensaje escrito listo para enviar) o tocar <strong>Llamar</strong> directamente.</p>
                 </div>
 
                 <div class="senior-card reveal">
                     <div class="senior-number">4</div>
                     <div class="senior-icon"><i class="fa-solid fa-text-height"></i></div>
                     <h3>Agrandá la letra si lo necesitás</h3>
-                    <p>Arriba a la derecha tenés un botón con el símbolo <strong>T↕</strong> para agrandar todas las letras de la pantalla y leer con total comodidad.</p>
+                    <p>Arriba a la derecha tenés el botón <strong>T↕</strong> para agrandar las letras de toda la pantalla y leer con total comodidad.</p>
                 </div>
             </div>
         </div>
@@ -123,7 +159,7 @@
         <div class="container">
             <div class="section-header reveal">
                 <h2>Lugares Más Transcurridos</h2>
-                <p>Escribí el nombre de un lugar en el buscador o tocá una categoría para filtrar al instante.</p>
+                <p>Escribí el nombre en el buscador o tocá una categoría. Cada tarjeta muestra si está <strong>Abierto ahora</strong>.</p>
             </div>
 
             <!-- 1. BARRA DE BUSCADOR AL INICIO -->
@@ -187,7 +223,7 @@
         <div class="container">
             <div class="section-header reveal">
                 <h2>Guía Dinámica: ¿Qué hacer primero?</h2>
-                <p>Seleccioná tu estilo de paseo para ver el recorrido recomendado horario por horario.</p>
+                <p>Seleccioná tu estilo de paseo para ver el recorrido recomendado con ruta GPS paso a paso.</p>
             </div>
 
             <div class="planner-tabs reveal">
@@ -215,7 +251,7 @@
     <section id="seguridad" class="section safety-section">
         <div class="container">
             <div class="section-header reveal">
-                <span class="badge badge-warning">Información Vital</span>
+                <span class="badge badge-warning">Información Vital · Disponible Sin Internet</span>
                 <h2>Cómo ir seguros y prevenir siniestros en Carlos Paz</h2>
                 <p>Tocá cualquiera de los botones rojos para llamar de inmediato en caso de emergencia.</p>
             </div>
@@ -290,7 +326,7 @@
             </div>
             <div class="footer-links">
                 <a href="https://www.villacarlospaz.gov.ar/" target="_blank" rel="noopener">Secretaría de Turismo Oficial</a>
-                <a href="https://maps.google.com/?q=Villa+Carlos+Paz,+Cordoba" target="_blank" rel="noopener">Ver Ciudad en Google Maps</a>
+                <a href="https://www.google.com/maps/dir/?api=1&destination=Villa+Carlos+Paz,+Cordoba" target="_blank" rel="noopener">Cómo llegar a Carlos Paz (GPS)</a>
             </div>
         </div>
     </footer>
