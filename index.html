@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Turística Villa Carlos Paz | Experiencias, Rutas y Seguridad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Navegación -->
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="#" class="logo">
+                <i class="fa-solid fa-mountain-sun"></i> VCP<span>Guía</span>
+            </a>
+            <nav class="nav-links" id="navLinks">
+                <a href="#planificador">¿Qué hacer primero?</a>
+                <a href="#lugares">Explorar Lugares</a>
+                <a href="#seguridad">Seguridad y Prevención</a>
+            </nav>
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <span class="badge">Córdoba, Argentina</span>
+            <h1>Descubrí Villa Carlos Paz</h1>
+            <p>Tu guía definitiva con mapas directos, contactos verificados, vida nocturna, gastronomía y consejos esenciales para disfrutar las sierras con total seguridad.</p>
+            <div class="hero-buttons">
+                <a href="#lugares" class="btn btn-primary">Explorar Puntos Clave</a>
+                <a href="#planificador" class="btn btn-outline">Armar mi Recorrido</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Guía Dinámica: ¿Qué hacer primero? -->
+    <section id="planificador" class="section planner-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Guía Dinámica: ¿Qué hacer primero?</h2>
+                <p>Seleccioná tu estilo de viaje o el tiempo que tenés disponible para ver la ruta recomendada paso a paso.</p>
+            </div>
+
+            <div class="planner-tabs">
+                <button class="tab-btn active" data-plan="dia1">
+                    <i class="fa-solid fa-sun"></i> Primer Día (Clásicos)
+                </button>
+                <button class="tab-btn" data-plan="aventura">
+                    <i class="fa-solid fa-person-hiking"></i> Aventura y Miradores
+                </button>
+                <button class="tab-btn" data-plan="noche">
+                    <i class="fa-solid fa-moon"></i> Tarde / Noche y Boliches
+                </button>
+                <button class="tab-btn" data-plan="familia">
+                    <i class="fa-solid fa-ice-cream"></i> Paseo Tranquilo / Familia
+                </button>
+            </div>
+
+            <div class="planner-result" id="plannerResult">
+                <!-- Se rellena dinámicamente con JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Directorio de Lugares por Categoría -->
+    <section id="lugares" class="section places-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Lugares Más Transcurridos</h2>
+                <p>Filtrá por categoría para encontrar ubicaciones exactas en Google Maps y contactos directos.</p>
+            </div>
+
+            <!-- Barra de Filtros -->
+            <div class="filter-bar" id="filterBar">
+                <button class="filter-btn active" data-category="todos">Todos</button>
+                <button class="filter-btn" data-category="la-cruz"><i class="fa-solid fa-cross"></i> La Cruz</button>
+                <button class="filter-btn" data-category="zonas-turisticas"><i class="fa-solid fa-camera"></i> Zonas Turísticas</button>
+                <button class="filter-btn" data-category="miradores"><i class="fa-solid fa-binoculars"></i> Miradores</button>
+                <button class="filter-btn" data-category="plazas"><i class="fa-solid fa-tree"></i> Plazas</button>
+                <button class="filter-btn" data-category="restaurants"><i class="fa-solid fa-utensils"></i> Restaurants</button>
+                <button class="filter-btn" data-category="comidas"><i class="fa-solid fa-fire-burner"></i> Comidas / Parrillas</button>
+                <button class="filter-btn" data-category="comida-rapida"><i class="fa-solid fa-burger"></i> Comida Rápida</button>
+                <button class="filter-btn" data-category="bares"><i class="fa-solid fa-beer-mug-empty"></i> Bares</button>
+                <button class="filter-btn" data-category="disco"><i class="fa-solid fa-music"></i> Disco / Boliches</button>
+            </div>
+
+            <!-- Buscador Rápido -->
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Buscar por nombre, ej: Reloj Cucú, Keops, Junior B, La Cruz...">
+            </div>
+
+            <!-- Grilla de Tarjetas -->
+            <div class="places-grid" id="placesGrid">
+                <!-- Se genera dinámicamente desde app.js -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Seguridad, Siniestros y Prevención -->
+    <section id="seguridad" class="section safety-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="badge badge-warning">Información Vital</span>
+                <h2>Cómo ir seguros y prevenir siniestros en Carlos Paz</h2>
+                <p>Las sierras y el movimiento turístico requieren precauciones clave. Guardá estos protocolos y números de emergencia.</p>
+            </div>
+
+            <!-- Números de Emergencia Rápidos -->
+            <div class="emergency-bar">
+                <a href="tel:911" class="emergency-card">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>
+                        <strong>911</strong>
+                        <span>Policía Córdoba</span>
+                    </div>
+                </a>
+                <a href="tel:100" class="emergency-card">
+                    <i class="fa-solid fa-fire-extinguisher"></i>
+                    <div>
+                        <strong>100</strong>
+                        <span>Bomberos Voluntarios</span>
+                    </div>
+                </a>
+                <a href="tel:107" class="emergency-card">
+                    <i class="fa-solid fa-truck-medical"></i>
+                    <div>
+                        <strong>107</strong>
+                        <span>Emergencias Médicas</span>
+                    </div>
+                </a>
+                <a href="tel:103" class="emergency-card">
+                    <i class="fa-solid fa-life-ring"></i>
+                    <div>
+                        <strong>103 / Seguridad Urbana</strong>
+                        <span>Defensa Civil VCP</span>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Tarjetas de Prevención -->
+            <div class="safety-grid">
+                <div class="safety-card">
+                    <div class="safety-icon"><i class="fa-solid fa-water"></i></div>
+                    <h3>Crecidas repentinas en el Río San Antonio</h3>
+                    <p><strong>Cómo evitarlo:</strong> Si llueve en las Altas Cumbres (aunque en el centro haya sol), el río puede crecer varios metros en minutos. Si ves el agua ponerse marrón, con espuma o ramas, <strong>salí inmediatamente</strong> de la orilla y obedecé el silbato de los guardavidas.</p>
+                </div>
+
+                <div class="safety-card">
+                    <div class="safety-icon"><i class="fa-solid fa-car-burst"></i></div>
+                    <h3>Tránsito en Av. San Martín, Costanera y Ruta 38</h3>
+                    <p><strong>Cómo evitar siniestros:</strong> En temporada y fines de semana hay alto flujo peatonal. Respetá las sendas peatonales en el centro y Puente Uruguay. En moto o auto, extremá precaución en las curvas de la Costanera y rotondas; recordá que en Córdoba rige <strong>Alcohol Cero al volante</strong>.</p>
+                </div>
+
+                <div class="safety-card">
+                    <div class="safety-icon"><i class="fa-solid fa-person-hiking"></i></div>
+                    <h3>Ascenso seguro al Cerro de la Cruz</h3>
+                    <p><strong>Cómo evitar golpes de calor o extravíos:</strong> Subí únicamente por el sendero demarcado entre las 8:00 y las 18:30 (evitá el mediodía en verano). Llevá al menos 1.5 litros de agua por persona, calzado cerrado con buen agarre y protector solar.</p>
+                </div>
+
+                <div class="safety-card">
+                    <div class="safety-icon"><i class="fa-solid fa-lock"></i></div>
+                    <h3>Cuidado de pertenencias en zonas concurridas</h3>
+                    <p><strong>Prevención urbana:</strong> En la Peatonal (9 de Julio y General Paz), salida de boliches o balnearios, no dejes mochilas ni celulares sin supervisión. Estacioná vehículos en zonas iluminadas o estacionamientos habilitados sin objetos a la vista.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div>
+                <h3><i class="fa-solid fa-mountain-sun"></i> VCP Guía Turística</h3>
+                <p>Información actualizada de Villa Carlos Paz, Valle de Punilla, Córdoba.</p>
+            </div>
+            <div class="footer-links">
+                <a href="https://www.villacarlospaz.gov.ar/" target="_blank" rel="noopener">Secretaría de Turismo Oficial</a>
+                <a href="https://maps.google.com/?q=Villa+Carlos+Paz,+Cordoba" target="_blank" rel="noopener">Ver Ciudad en Google Maps</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
