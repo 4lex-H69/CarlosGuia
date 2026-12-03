@@ -1,6 +1,13 @@
 (() => {
-    const publisher = document.querySelector('meta[name="google-adsense-account"]').content.trim();
     const placement = document.getElementById('publicidad-portada');
+    if (new URLSearchParams(window.location.search).get('vista-anuncio') === '1') {
+        const preview = document.getElementById('publicidad-plantilla');
+        placement.replaceChildren(preview.content.cloneNode(true));
+        placement.hidden = false;
+        return;
+    }
+
+    const publisher = document.querySelector('meta[name="google-adsense-account"]').content.trim();
     const slot = placement.querySelector('.adsbygoogle');
     if (!/^ca-pub-\d{16}$/.test(publisher) || !/^\d+$/.test(slot.dataset.adSlot)) return;
 
