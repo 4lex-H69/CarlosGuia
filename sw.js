@@ -1,9 +1,9 @@
-const CACHE_NAME = "vcp-guia-offline-v8";
+const CACHE_NAME = "vcp-guia-offline-v9";
 const ASSETS_TO_CACHE = [
     "./",
     "./index.html",
     "./styles.css",
-    "./app.js", "./catalogo.js", "./fotos-locales.js", "./foro.html", "./foro.js", "./foro-config.js", "./vendor/supabase.js",
+    "./app.js", "./publicidad.js", "./catalogo.js", "./fotos-locales.js", "./foro.html", "./foro.js", "./foro-config.js", "./vendor/supabase.js",
     "./vendor/fa/css/all.min.css", "./vendor/fa/webfonts/fa-solid-900.woff2", "./vendor/fa/webfonts/fa-regular-400.woff2", "./vendor/fa/webfonts/fa-brands-400.woff2",
     "./manifest.json", "./wo.js", "./img/wo-oficial.svg",
     "./img/shopping-wo.webp", "./img/cerro-cruz.jpg", "./img/reloj-cucu.jpg", "./img/puente-uruguay.jpg", "./img/aerosilla.jpg", "./img/dique-san-roque.jpg", "./img/costanera.jpg", "./img/plaza-cas.jpg", "./img/junior-b.jpg", "./img/alfajores.webp", "./img/comida-rapida.jpg", "./img/bares-libertad.jpg", "./img/teatro-luxor.jpg", "./img/zebra-club.jpg", "./img/khalama.jpg", "./img/keops.jpg", "./img/super-disco.jpg", "./img/super-mariano-max.jpg", "./img/super-becerra.jpg", "./img/super-vea.jpg"
