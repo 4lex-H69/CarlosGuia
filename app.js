@@ -71,7 +71,7 @@ fontToggle.addEventListener("click", () => {
 });
 
 // =========================================================
-// 3. MÚSICA AMBIENTAL DE LA PÁGINA
+// 3. MÚSICA AMBIENTAL (COMPATIBLE CON IPHONE / iOS SAFARI)
 // =========================================================
 const bgMusic = document.getElementById("bgMusic");
 const musicToggleBtn = document.getElementById("musicToggleBtn");
@@ -80,6 +80,8 @@ const musicLabel = document.getElementById("musicLabel");
 
 bgMusic.volume = 0.28;
 let isPlaying = false;
+let audioUnlocked = false;
+let webAudioCtx = null;
 
 function updateMusicUI(playing) {
     isPlaying = playing;
@@ -94,38 +96,58 @@ function updateMusicUI(playing) {
     }
 }
 
-function tryPlayMusic() {
-    bgMusic.play().then(() => {
-        updateMusicUI(true);
-        document.removeEventListener("pointerdown", unlockAudioOnFirstTouch);
-        document.removeEventListener("touchstart", unlockAudioOnFirstTouch);
-        document.removeEventListener("keydown", unlockAudioOnFirstTouch);
-    }).catch(() => {
-        updateMusicUI(false);
-    });
+function unlockIOSAudioContext() {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx && !webAudioCtx) {
+            webAudioCtx = new AudioCtx();
+        }
+        if (webAudioCtx && webAudioCtx.state === "suspended") {
+            webAudioCtx.resume();
+        }
+    } catch (e) {}
 }
 
-function pauseMusic() {
-    if (isPlaying) {
-        bgMusic.pause();
-        updateMusicUI(false);
+function tryPlayMusic() {
+    unlockIOSAudioContext();
+    if (bgMusic.readyState === 0) {
+        bgMusic.load();
+    }
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            audioUnlocked = true;
+            updateMusicUI(true);
+            document.removeEventListener("touchend", handleFirstUserGesture);
+            document.removeEventListener("click", handleFirstUserGesture);
+            document.removeEventListener("keydown", handleFirstUserGesture);
+        }).catch(() => {
+            updateMusicUI(false);
+        });
     }
 }
 
-function unlockAudioOnFirstTouch() {
-    if (!isPlaying) {
+function pauseMusic() {
+    bgMusic.pause();
+    updateMusicUI(false);
+}
+
+function handleFirstUserGesture(e) {
+    if (e.target.closest("#musicToggleBtn")) return;
+    if (!audioUnlocked && !isPlaying) {
         tryPlayMusic();
     }
 }
 
 window.addEventListener("load", tryPlayMusic);
-document.addEventListener("pointerdown", unlockAudioOnFirstTouch, { once: true });
-document.addEventListener("touchstart", unlockAudioOnFirstTouch, { once: true });
-document.addEventListener("keydown", unlockAudioOnFirstTouch, { once: true });
+document.addEventListener("touchend", handleFirstUserGesture, { passive: true });
+document.addEventListener("click", handleFirstUserGesture);
+document.addEventListener("keydown", handleFirstUserGesture);
 
 musicToggleBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     if (isPlaying) {
+        audioUnlocked = true;
         pauseMusic();
     } else {
         tryPlayMusic();
@@ -148,7 +170,7 @@ function initAmbientVideo() {
 
     video.muted = true;
     video.play().catch(() => {
-        document.addEventListener("pointerdown", () => video.play().catch(() => {}), { once: true });
+        document.addEventListener("touchend", () => video.play().catch(() => {}), { once: true });
     });
 
     function renderAmbientGlow(timestamp) {
@@ -238,233 +260,9 @@ function getEstadoHorario(lugar) {
 }
 
 // =========================================================
-// 7. BASE DE DATOS DE LUGARES (CON GPS DIRECTO Y WHATSAPP)
+// 7. BASE DE DATOS DE LUGARES (FOTOS DESDE CARPETA LOCAL img/)
 // =========================================================
-const lugaresVCP = [
-    {
-        nombre: "Cerro de la Cruz (Monumento a la Cruz)",
-        categoria: "la-cruz",
-        categoriaLabel: "La Cruz",
-        descripcion: "El punto panorámico más icónico de la ciudad a 1.000 metros sobre el nivel del mar. Sendero peatonal de 2.2 km con vistas de 360° al Lago San Roque.",
-        direccion: "Av. Estrada y Los Cerros (Base del Cerro)",
-        horarioTexto: "Todos los días de 08:00 a 19:00 hs",
-        apertura: 8,
-        cierre: 19,
-        telefono: "+543541421624",
-        telefonoDisplay: "03541 42-1624 (Turismo)",
-        whatsapp: "5493541528822",
-        whatsappMsg: "Hola, quisiera consultar horarios y estado del sendero para subir al Cerro de la Cruz.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Cerro+de+la+Cruz+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Reloj Cucú",
-        categoria: "zonas-turisticas",
-        categoriaLabel: "Zona Turística",
-        descripcion: "El emblema histórico inaugurado en 1958. Cada hora en punto sale el pájaro articulado a cantar. Rodeado de tiendas de alfajores y regionales.",
-        direccion: "Bv. Sarmiento y Av. Uruguay",
-        horarioTexto: "Acceso libre las 24 hs",
-        siempreAbierto: true,
-        telefono: "+543541421624",
-        telefonoDisplay: "03541 42-1624 (Info Turística)",
-        whatsapp: "5493541528822",
-        whatsappMsg: "Hola, estoy visitando Villa Carlos Paz y quisiera información turística.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Reloj+Cucu+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Puente Uruguay y Galería Cultural",
-        categoria: "zonas-turisticas",
-        categoriaLabel: "Zona Turística",
-        descripcion: "Puente peatonal iluminado con luces LED que cruza el Río San Roque conectando el centro nuevo con el centro viejo.",
-        direccion: "Av. Sabattini y Av. Uruguay",
-        horarioTexto: "Puente 24 hs · Galería 10:00 a 22:00 hs",
-        siempreAbierto: true,
-        telefono: "+543541436426",
-        telefonoDisplay: "03541 43-6426",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Puente+Uruguay+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Complejo Aerosilla",
-        categoria: "miradores",
-        categoriaLabel: "Mirador y Atracciones",
-        descripcion: "Ascenso en telesilla hasta la cima del cerro con confitería panorámica, arquería, tirolesa y vistas privilegiadas de las sierras.",
-        direccion: "Florencio Sánchez s/n",
-        horarioTexto: "Todos los días de 09:30 a 19:30 hs",
-        apertura: 9.5,
-        cierre: 19.5,
-        telefono: "+543541422254",
-        telefonoDisplay: "03541 42-2254",
-        whatsapp: "5493541573096",
-        whatsappMsg: "Hola, quisiera consultar tarifas y horarios del Complejo Aerosilla.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Complejo+Aerosilla+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Mirador del Dique San Roque y Embudo",
-        categoria: "miradores",
-        categoriaLabel: "Mirador",
-        descripcion: "Por el Camino de las Cien Curvas. Permite observar el famoso vertedero en forma de embudo y el paredón histórico del dique.",
-        direccion: "Ruta Provincial E-55 (Dique San Roque)",
-        horarioTexto: "Acceso libre las 24 hs",
-        siempreAbierto: true,
-        telefono: "+543541421624",
-        telefonoDisplay: "03541 42-1624",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Dique+San+Roque+Embudo+Cordoba",
-        imagen: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Plaza del Avión y Costanera",
-        categoria: "plazas",
-        categoriaLabel: "Plaza / Costanera",
-        descripcion: "Espacio verde frente al Lago San Roque ideal para tomar mates al atardecer, caminar y disfrutar de ferias artesanales.",
-        direccion: "Av. Illia y Gob. Álvarez (Costanera)",
-        horarioTexto: "Acceso libre las 24 hs",
-        siempreAbierto: true,
-        telefono: "+543541421624",
-        telefonoDisplay: "Acceso Libre 24 hs",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Costanera+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Plaza CAS (Centro / Peatonal)",
-        categoria: "plazas",
-        categoriaLabel: "Plaza",
-        descripcion: "Corazón céntrico frente a la Iglesia Nuestra Señora del Carmen, rodeada de heladerías, artistas callejeros y comercios.",
-        direccion: "Av. General Paz y 9 de Julio",
-        horarioTexto: "Acceso libre las 24 hs",
-        siempreAbierto: true,
-        telefono: "+543541421624",
-        telefonoDisplay: "Centro Peatonal",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Plaza+del+CAS+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Junior B (Centro y Costanera)",
-        categoria: "restaurants",
-        categoriaLabel: "Restaurant",
-        descripcion: "Clásico gastronómico de Carlos Paz con amplia carta: lomitos cordobeses, pizzas, pastas, minutas y menú para celíacos.",
-        direccion: "Av. General Paz 25 / Av. Illia 1329",
-        horarioTexto: "Todos los días de 11:30 a 01:30 hs",
-        apertura: 11.5,
-        cierre: 1.5,
-        telefono: "+543541433604",
-        telefonoDisplay: "03541 43-3604",
-        whatsapp: "5493541610011",
-        whatsappMsg: "Hola Junior B, quisiera hacer una consulta o reservar una mesa.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Junior+B+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Alfajores La Quinta / Estancia El Rosario",
-        categoria: "comidas",
-        categoriaLabel: "Comidas y Regionales",
-        descripcion: "Parada obligada para probar alfajores cordobeses de fruta y dulce de leche, colaciones y conitos artesanales.",
-        direccion: "Bv. Sarmiento 1050 (Zona Cucú)",
-        horarioTexto: "Todos los días de 09:00 a 22:00 hs",
-        apertura: 9,
-        cierre: 22,
-        telefono: "+543541421593",
-        telefonoDisplay: "03541 42-1593",
-        whatsapp: "5493541551593",
-        whatsappMsg: "Hola, quisiera consultar por cajas de alfajores y productos regionales.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Alfajores+La+Quinta+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "McDonald's / Mostaza Centro",
-        categoria: "comida-rapida",
-        categoriaLabel: "Comida Rápida",
-        descripcion: "Opciones rápidas en pleno centro peatonal para comer al paso: hamburguesas, combos familiares y cafetería.",
-        direccion: "Av. General Paz y 9 de Julio",
-        horarioTexto: "Todos los días de 08:00 a 02:00 hs",
-        apertura: 8,
-        cierre: 2,
-        telefono: "+543541421624",
-        telefonoDisplay: "Atención en Local",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=McDonalds+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Corredor Gastronómico y Bares Av. Libertad",
-        categoria: "bares",
-        categoriaLabel: "Bares y Cervecerías",
-        descripcion: "El polo cervecero y nocturno por excelencia. Cerveza artesanal tirada, tragos de autor, picadas y música en vivo.",
-        direccion: "Av. Libertad 200 - 400",
-        horarioTexto: "Todos los días de 18:00 a 03:30 hs",
-        apertura: 18,
-        cierre: 3.5,
-        telefono: "+543541421624",
-        telefonoDisplay: "Zona Av. Libertad",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Avenida+Libertad+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Teatro Luxor",
-        categoria: "disco",
-        categoriaLabel: "Teatro / Espectáculos",
-        descripcion: "El teatro más moderno y grande de Villa Carlos Paz, sede de los principales espectáculos musicales, humorísticos y producciones nacionales.",
-        direccion: "Av. Libertad 211",
-        horarioTexto: "Boletería de 10:00 a 00:00 hs",
-        apertura: 10,
-        cierre: 24,
-        telefono: "+543541430081",
-        telefonoDisplay: "03541 43-0081 (Boletería)",
-        whatsapp: "5493541430081",
-        whatsappMsg: "Hola Teatro Luxor, quisiera consultar por funciones y disponibilidad de entradas.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Teatro+Luxor+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Zebra Club",
-        categoria: "disco",
-        categoriaLabel: "Disco / Boliche",
-        descripcion: "Referente indiscutido de la noche en Carlos Paz sobre la Costanera, con terrazas frente al lago, pistas de cachengue, electrónica y sector VIP.",
-        direccion: "Av. Bernardo D'Elía 150 (Costanera)",
-        horarioTexto: "Noches de 00:00 a 05:30 hs",
-        apertura: 0,
-        cierre: 5.5,
-        telefono: "+543541526688",
-        telefonoDisplay: "03541 15-526688",
-        whatsapp: "5493541526688",
-        whatsappMsg: "Hola Zebra Club, quisiera consultar por ingresos, listas o mesas VIP.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Zebra+Club+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1566737236500-c8ac43014a67?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Khalama Disco",
-        categoria: "disco",
-        categoriaLabel: "Disco / Boliche",
-        descripcion: "Una de las discos más convocantes de la ciudad con múltiples pistas, patio al aire libre, DJs en vivo y shows durante todo el año.",
-        direccion: "Av. Estrada 113",
-        horarioTexto: "Noches de 00:00 a 05:30 hs",
-        apertura: 0,
-        cierre: 5.5,
-        telefono: "+543541425444",
-        telefonoDisplay: "03541 42-5444",
-        whatsapp: "5493541580444",
-        whatsappMsg: "Hola Khalama Disco, quisiera consultar por entradas y horarios de apertura.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Khalama+Disco+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=80"
-    },
-    {
-        nombre: "Keops Disco",
-        categoria: "disco",
-        categoriaLabel: "Disco / Boliche",
-        descripcion: "La discoteca más histórica de Carlos Paz con su icónica arquitectura de pirámide egipcia, múltiples pistas y shows de luces.",
-        direccion: "Roque Sáenz Peña y José Hernández",
-        horarioTexto: "Noches de 00:00 a 05:30 hs",
-        apertura: 0,
-        cierre: 5.5,
-        telefono: "+543541422676",
-        telefonoDisplay: "03541 42-2676",
-        whatsapp: "5493541552676",
-        whatsappMsg: "Hola Keops Disco, quisiera consultar por entradas y noches de apertura.",
-        mapsDirUrl: "https://www.google.com/maps/dir/?api=1&destination=Keops+Disco+Villa+Carlos+Paz",
-        imagen: "https://images.unsplash.com/photo-1545128485-c400e7702796?auto=format&fit=crop&w=900&q=80"
-    }
-];
+
 
 // =========================================================
 // 8. PLANES DINÁMICOS CON GPS DIRECTO
@@ -479,9 +277,9 @@ const planesRecomendados = {
         },
         {
             tiempo: "Paso 2 · 11:30 hs",
-            titulo: "Caminata por Puente Uruguay y Centro",
-            desc: "Cruzá el río hacia la Peatonal 9 de Julio y General Paz para recorrer locales y almorzar.",
-            link: "https://www.google.com/maps/dir/?api=1&destination=Puente+Uruguay+Villa+Carlos+Paz"
+            titulo: "Recorrida por Shopping WO y Peatonal",
+            desc: "Ingresá por Peatonal 9 de Julio al Shopping WO, almorzá en el Patio de Comidas (Piso 1) y salí hacia Costanera Av. Sabattini.",
+            link: "https://www.google.com/maps/dir/?api=1&destination=Shopping+WO+Villa+Carlos+Paz"
         },
         {
             tiempo: "Paso 3 · 17:30 hs",
@@ -513,8 +311,8 @@ const planesRecomendados = {
     noche: [
         {
             tiempo: "Paso 1 · 21:00 hs",
-            titulo: "Cena en Av. Libertad y Teatro Luxor",
-            desc: "Disfrutá una obra en el Teatro Luxor y cená en el corredor gastronómico de Av. Libertad.",
+            titulo: "Cena en Negroni (Piso 3 WO) o Av. Libertad",
+            desc: "Disfrutá una obra en el Teatro del Shopping WO o Teatro Luxor y cená en el centro.",
             link: "https://www.google.com/maps/dir/?api=1&destination=Teatro+Luxor+Villa+Carlos+Paz"
         },
         {
@@ -544,16 +342,16 @@ const planesRecomendados = {
             link: "https://www.google.com/maps/dir/?api=1&destination=Junior+B+Villa+Carlos+Paz"
         },
         {
-            tiempo: "Paso 3 · 19:00 hs",
-            titulo: "Paseo de los Artesanos y Teatro",
-            desc: "Recorrida tranquila por la feria artesanal junto al río y cartelera teatral en Av. Libertad.",
-            link: "https://www.google.com/maps/dir/?api=1&destination=Paseo+de+los+Artesanos+Villa+Carlos+Paz"
+            tiempo: "Paso 3 · 18:30 hs",
+            titulo: "Juegos SASS en nivel 2 y cines en nivel 3 · Shopping WO",
+            desc: "Subí por los ascensores del WO al nivel 2 para visitar Juegos SASS o al nivel 3 para ir al cine.",
+            link: "https://www.google.com/maps/dir/?api=1&destination=Shopping+WO+Villa+Carlos+Paz"
         }
     ]
 };
 
 // =========================================================
-// 9. RENDERIZADO DE LUGARES CON HORARIO EN VIVO Y WHATSAPP
+// 9. RENDERIZADO DE LUGARES CON RESPALDO AUTOMÁTICO DE FOTOS
 // =========================================================
 const placesGrid = document.getElementById("placesGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
@@ -563,95 +361,69 @@ const clearSearchBtn = document.getElementById("clearSearchBtn");
 let currentCategory = "todos";
 let currentSearch = "";
 
+// Si el usuario todavía no pegó la foto en img/, muestra el nombre exacto del archivo esperado
+window.handleMissingLocalPhoto = function(imgEl, filePath) {
+    const wrapper = imgEl.parentElement;
+    imgEl.remove();
+    const placeholder = document.createElement("div");
+    placeholder.className = "img-placeholder-local";
+    placeholder.innerHTML = `
+        <i class="fa-regular fa-image"></i>
+        <span>Guardá tu foto como:<br><code>${filePath}</code></span>
+    `;
+    wrapper.appendChild(placeholder);
+};
+
+let limit = 18;
+const morePlaces = document.getElementById("more-places");
 function renderPlaces() {
-    if ((currentCategory === "supermercados" || currentCategory === "kioscos") && currentSearch === "") {
-        const nombreCat = currentCategory === "supermercados" ? "Supermercados" : "Kioscos";
-        placesGrid.innerHTML = `
-            <div class="empty-category-box">
-                <i class="fa-solid ${currentCategory === 'supermercados' ? 'fa-cart-shopping' : 'fa-store'}"></i>
-                <h3>Sección ${nombreCat} — Próximamente</h3>
-                <p>Todavía no hay ${nombreCat.toLowerCase()} cargados en esta sección. Pronto vamos a agregar los locales más cercanos y sus horarios de atención.</p>
-            </div>
-        `;
-        return;
-    }
+    const matches = lugaresVCP.filter(p => (currentCategory === "todos" || p.categoria === currentCategory) &&
+        normalizar([p.nombre,p.descripcion,p.categoriaLabel,p.direccion].filter(Boolean).join(" ")).includes(normalizar(currentSearch)));
+    document.getElementById("place-count").textContent = matches.length + " lugares" + (matches.length > limit ? " · mostrando " + limit : "");
+    morePlaces.hidden = matches.length <= limit;
+    placesGrid.innerHTML = matches.slice(0,limit).map(p => {
+        const forum = "foro.html?lugar=" + encodeURIComponent(p.id);
+        const status = p.siempreAbierto || Number.isFinite(p.apertura) ? getEstadoHorario(p) : null;
+        const map = p.point ? "?local="+encodeURIComponent(p.id)+"#mapa-3d" : "#mapa-3d";
+        const icon = {kioscos:"store", "comida-rapida":"burger", restaurants:"utensils", bares:"beer-mug-empty", supermercados:"cart-shopping", "locales-wo":"bag-shopping"}[p.categoria] || "location-dot";
+        return `<article class="place-card">
+        <div class="place-img-wrapper${p.fotoOficialWO?" wo-official-photo":""}">
+            ${p.imagen ? `<a href="${forum}" aria-label="Abrir ficha de ${p.nombre}"><img src="${p.imagen}" alt="${p.nombre}" loading="lazy"></a>` : `<div class="place-cover-art" aria-hidden="true"><i class="fa-solid fa-${icon}"></i></div>`}
+            <span class="category-tag">${p.categoriaLabel}</span>
+            ${p.imagen?.includes("img/super-") ? '<small class="wo-photo-note">Imagen de la cadena</small>' : ''}
+            ${status ? `<span class="status-badge ${status.abierto?'status-open':'status-closed'}"><span class="status-dot"></span> ${status.texto}</span>` : ''}
+        </div>
+        <div class="place-body"><h3><a href="${forum}">${p.nombre}</a></h3>
+        ${p.descripcion?`<p class="place-desc">${p.descripcion}</p>`:''}
+        <div class="place-meta">
+            ${p.direccion?`<span><i class="fa-solid fa-location-dot"></i> ${p.direccion}</span>`:''}
+            ${p.horarioTexto?`<span><i class="fa-regular fa-clock"></i> ${p.horarioTexto}</span>`:''}
+            ${p.telefonoDisplay?`<span><i class="fa-solid fa-phone"></i> ${p.telefonoDisplay}</span>`:''}
+        </div>
+        <div class="place-actions">
+            <a class="action-btn btn-map" href="${p.mapsDirUrl}" target="_blank" rel="noopener"><i class="fa-solid fa-route"></i> Cómo llegar (GPS desde aquí)</a>
+            ${p.point || p.tieneMapa3D?`<a class="action-btn btn-3d-jump" href="${map}"><i class="fa-solid fa-cube"></i> Ubicar en el mapa 3D del WO</a>`:''}
+            ${p.whatsapp?`<a class="action-btn btn-whatsapp" href="https://wa.me/${p.whatsapp}?text=${encodeURIComponent(p.whatsappMsg||'Hola')}"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>`:''}
+            ${p.telefono?`<a class="action-btn ${p.whatsapp?'btn-contact':'btn-contact-full'}" href="tel:${p.telefono}"><i class="fa-solid fa-phone-volume"></i> Llamar</a>`:''}
+            <a class="action-btn btn-contact-full btn-community" href="${forum}"><i class="fa-regular fa-comments"></i> Fotos y reseñas</a>
+        </div></div></article>`;
 
-    const filtered = lugaresVCP.filter(lugar => {
-        const matchCategory = currentCategory === "todos" || lugar.categoria === currentCategory;
-        const matchSearch = lugar.nombre.toLowerCase().includes(currentSearch) ||
-                            lugar.descripcion.toLowerCase().includes(currentSearch) ||
-                            lugar.categoriaLabel.toLowerCase().includes(currentSearch);
-        return matchCategory && matchSearch;
-    });
-
-    if (filtered.length === 0) {
-        placesGrid.innerHTML = `
-            <div class="empty-category-box">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <h3>No encontramos resultados</h3>
-                <p>No hay lugares que coincidan con "${currentSearch}". Tocá "Todos" o borrá el texto del buscador para ver todas las opciones.</p>
-            </div>
-        `;
-        return;
-    }
-
-    placesGrid.innerHTML = filtered.map((lugar, index) => {
-        const estado = getEstadoHorario(lugar);
-        const statusClass = estado.abierto ? "status-open" : "status-closed";
-        const waUrl = lugar.whatsapp
-            ? `https://wa.me/${lugar.whatsapp}?text=${encodeURIComponent(lugar.whatsappMsg || "Hola, quisiera hacer una consulta.")}`
-            : null;
-
-        return `
-        <article class="place-card" style="animation-delay: ${Math.min(index * 0.05, 0.35)}s">
-            <div class="place-img-wrapper">
-                <span class="category-tag">${lugar.categoriaLabel}</span>
-                <span class="status-badge ${statusClass}">
-                    <span class="status-dot"></span> ${estado.texto}
-                </span>
-                <img src="${lugar.imagen}" alt="${lugar.nombre}" loading="lazy">
-            </div>
-            <div class="place-body">
-                <h3>${lugar.nombre}</h3>
-                <p class="place-desc">${lugar.descripcion}</p>
-                <div class="place-meta">
-                    <span><i class="fa-solid fa-location-dot"></i> ${lugar.direccion}</span>
-                    <span><i class="fa-regular fa-clock"></i> ${lugar.horarioTexto}</span>
-                    <span><i class="fa-solid fa-phone"></i> ${lugar.telefonoDisplay}</span>
-                </div>
-                <div class="place-actions">
-                    <a href="${lugar.mapsDirUrl}" target="_blank" rel="noopener" class="action-btn btn-map">
-                        <i class="fa-solid fa-route"></i> Cómo llegar (GPS desde aquí)
-                    </a>
-                    ${waUrl ? `
-                        <a href="${waUrl}" target="_blank" rel="noopener" class="action-btn btn-whatsapp">
-                            <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                        </a>
-                        <a href="tel:${lugar.telefono}" class="action-btn btn-contact">
-                            <i class="fa-solid fa-phone-volume"></i> Llamar
-                        </a>
-                    ` : `
-                        <a href="tel:${lugar.telefono}" class="action-btn btn-contact-full">
-                            <i class="fa-solid fa-phone-volume"></i> Llamar por Teléfono
-                        </a>
-                    `}
-                </div>
-            </div>
-        </article>
-        `;
-    }).join("");
+    }).join("") || "<p>Sin coincidencias. Probá otro nombre o categoría.</p>";
 }
+morePlaces.onclick = () => {limit += 18;renderPlaces();};
 
 filterButtons.forEach(btn => {
     btn.addEventListener("click", () => {
         filterButtons.forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
+        limit = 18;
         currentCategory = btn.dataset.category;
         renderPlaces();
     });
 });
 
 searchInput.addEventListener("input", (e) => {
+    limit = 18;
     currentSearch = e.target.value.toLowerCase().trim();
     clearSearchBtn.style.display = currentSearch.length > 0 ? "flex" : "none";
     renderPlaces();
@@ -665,7 +437,12 @@ clearSearchBtn.addEventListener("click", () => {
 });
 
 // =========================================================
-// 10. PLANIFICADOR Y MENÚ MÓVIL
+// 10. MAPA 3D REAL DEL SHOPPING WO (FORMA EN "L" CURVA + 4 NIVELES)
+// =========================================================
+
+
+// =========================================================
+// 11. PLANIFICADOR Y MENÚ MÓVIL
 // =========================================================
 const plannerResult = document.getElementById("plannerResult");
 const tabButtons = document.querySelectorAll(".tab-btn");

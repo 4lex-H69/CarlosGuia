@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#080c14">
-    <meta name="description" content="Guía turística interactiva de Villa Carlos Paz con GPS directo, horarios en vivo, WhatsApp, emergencias y modo sin conexión.">
-    <title>Guía Turística Villa Carlos Paz | GPS, Horarios y Seguridad</title>
+    <meta name="description" content="Guía turística interactiva de Villa Carlos Paz con GPS directo, mapa 3D real del Shopping WO, supermercados, horarios en vivo y modo sin conexión.">
+    <title>Guía Turística Villa Carlos Paz | GPS, Mapa 3D WO y Seguridad</title>
     <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="vendor/fa/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,19 +18,19 @@
     <!-- Barra de progreso de lectura superior -->
     <div class="scroll-progress" id="scrollProgress"></div>
 
-    <!-- Audio ambiental de la web (suena en conjunto con el video silencioso) -->
-    <audio id="bgMusic" loop preload="auto">
+    <!-- Audio ambiental de la web (compatible con iOS Safari y Android) -->
+    <audio id="bgMusic" loop preload="auto" playsinline webkit-playsinline>
         <source src="musica.mp3" type="audio/mpeg">
         <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg">
     </audio>
 
     <!-- Control flotante de música + Instalar App -->
     <div class="floating-controls">
-        <button id="musicToggleBtn" class="music-btn" aria-label="Reproducir o pausar música ambiental">
+        <button type="button" id="musicToggleBtn" class="music-btn" aria-label="Reproducir o pausar música ambiental">
             <i class="fa-solid fa-volume-xmark" id="musicIcon"></i>
             <span id="musicLabel">Activar Música</span>
         </button>
-        <button id="installAppBtn" class="install-btn" style="display: none;" aria-label="Instalar aplicación en el celular">
+        <button type="button" id="installAppBtn" class="install-btn" style="display: none;" aria-label="Instalar aplicación en el celular">
             <i class="fa-solid fa-download"></i>
             <span>Instalar App</span>
         </button>
@@ -38,7 +38,7 @@
 
     <!-- Banner de aviso sin internet -->
     <div class="offline-banner" id="offlineBanner" style="display: none;">
-        <i class="fa-solid fa-wifi"></i> Estás sin conexión a internet: podés seguir viendo teléfonos de emergencia, direcciones y horarios guardados.
+        <i class="fa-solid fa-wifi"></i> Estás sin conexión a internet: podés seguir viendo teléfonos de emergencia, direcciones y el mapa 3D guardado.
     </div>
 
     <!-- Navegación -->
@@ -50,20 +50,21 @@
 
             <nav class="nav-links" id="navLinks">
                 <a href="#vista-aerea">Vista Aérea</a>
-                <a href="#como-usar">¿Cómo usar la web?</a>
-                <a href="#lugares">Explorar Lugares</a>
-                <a href="#planificador">¿Qué hacer primero?</a>
+                <a href="#como-usar">¿Cómo usar?</a>
+                <a href="#lugares">Lugares</a>
+                <a href="#mapa-3d">Mapa 3D WO</a><a href="foro.html">Comunidad</a>
+                <a href="#planificador">¿Qué hacer?</a>
                 <a href="#seguridad">Seguridad</a>
             </nav>
 
             <div class="nav-actions">
-                <button class="font-toggle" id="fontToggle" aria-label="Aumentar tamaño de letra" title="Letra Grande para lectura fácil">
+                <button type="button" class="font-toggle" id="fontToggle" aria-label="Aumentar tamaño de letra" title="Letra Grande para lectura fácil">
                     <i class="fa-solid fa-text-height"></i>
                 </button>
-                <button class="theme-toggle" id="themeToggle" aria-label="Cambiar modo oscuro/claro" title="Modo Oscuro / Claro">
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Cambiar modo oscuro/claro" title="Modo Oscuro / Claro">
                     <i class="fa-solid fa-sun" id="themeIcon"></i>
                 </button>
-                <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+                <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
@@ -78,19 +79,18 @@
         <div class="container hero-content">
             <span class="badge animate-hero">Córdoba, Argentina · Funciona sin conexión</span>
             <h1 class="animate-hero delay-1">Descubrí Villa Carlos Paz</h1>
-            <p class="animate-hero delay-2">Rutas GPS directas desde donde estés parado, horarios abiertos en tiempo real, WhatsApp directo y consejos esenciales para disfrutar las sierras.</p>
+            <p class="animate-hero delay-2">Rutas GPS directas desde donde estés parado, mapa 3D real del Shopping WO, supermercados, horarios en vivo y seguridad.</p>
             <div class="hero-buttons animate-hero delay-3">
                 <a href="#lugares" class="btn btn-primary">
                     <i class="fa-solid fa-location-arrow"></i> Ir a Lugares y GPS
                 </a>
-                <a href="#como-usar" class="btn btn-outline">
-                    <i class="fa-solid fa-circle-question"></i> ¿Cómo usar esta guía?
+                <a href="#mapa-3d" class="btn btn-outline">
+                    <i class="fa-solid fa-cube"></i> Ver Mapa 3D Shopping WO
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- Sección Video Aéreo MP4 con Iluminación Dinámica -->
     <!-- Sección Video Aéreo MP4 con Iluminación Dinámica -->
     <section id="vista-aerea" class="section video-showcase-section">
         <div class="container">
@@ -101,12 +101,11 @@
             </div>
 
             <div class="ambient-stage reveal" id="videoWrapper">
-                <!-- Lienzo de iluminación dinámica en tiempo real -->
                 <canvas id="ambientCanvas" class="ambient-glow-canvas" width="64" height="36" aria-hidden="true"></canvas>
 
                 <div class="video-cinema-card">
                     <div class="video-responsive" id="videoContainer">
-                        <video id="vcpVideo" src="video.mp4" autoplay muted loop playsinline preload="auto"></video>
+                        <video id="vcpVideo" src="video.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
                     </div>
                 </div>
             </div>
@@ -127,7 +126,7 @@
                     <div class="senior-number">1</div>
                     <div class="senior-icon"><i class="fa-solid fa-hand-pointer"></i></div>
                     <h3>Elegí qué estás buscando</h3>
-                    <p>Bajá hasta <strong>"Lugares Más Transcurridos"</strong> y tocá uno de los botones medianos (por ejemplo: <em>Restaurants, Plazas, La Cruz o Supermercados</em>).</p>
+                    <p>Bajá hasta <strong>"Lugares Más Transcurridos"</strong> y tocá uno de los botones medianos (por ejemplo: <em>Supermercados, Restaurants, Plazas o Shopping WO</em>).</p>
                 </div>
 
                 <div class="senior-card reveal">
@@ -139,9 +138,9 @@
 
                 <div class="senior-card reveal">
                     <div class="senior-number">3</div>
-                    <div class="senior-icon"><i class="fa-brands fa-whatsapp"></i></div>
-                    <h3>Escribí por WhatsApp o Llamá</h3>
-                    <p>Podés tocar el botón verde <strong>WhatsApp</strong> (ya tiene el mensaje escrito listo para enviar) o tocar <strong>Llamar</strong> directamente.</p>
+                    <div class="senior-icon"><i class="fa-solid fa-cube"></i></div>
+                    <h3>Orientate con el Mapa 3D del WO</h3>
+                    <p>Usá el plano 3D interactivo para ubicar <strong>Sanitarios (Niveles 0, 1, 2 y 3), Ascensores, Juegos (Piso 2), Cines (Piso 3), Teatro (Piso 3)</strong> y las salidas a 9 de Julio o Costanera.</p>
                 </div>
 
                 <div class="senior-card reveal">
@@ -165,7 +164,7 @@
             <!-- 1. BARRA DE BUSCADOR AL INICIO -->
             <div class="search-box reveal">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="searchInput" placeholder="Escribí aquí para buscar: Luxor, Zebra, Khalama, La Cruz, Junior B...">
+                <input type="text" id="searchInput" placeholder="Buscar: Shopping WO, Disco, Mariano Max, Luxor, Zebra, La Cruz...">
                 <button type="button" id="clearSearchBtn" class="clear-search" aria-label="Borrar búsqueda" style="display: none;">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -173,49 +172,67 @@
 
             <!-- 2. BOTONES DE ACCESO RÁPIDO MEDIANOS Y VISIBLES POR DEBAJO -->
             <div class="filter-bar reveal" id="filterBar">
-                <button class="filter-btn active" data-category="todos">
+                <button type="button" class="filter-btn active" data-category="todos">
                     <i class="fa-solid fa-border-all"></i> Todos
                 </button>
-                <button class="filter-btn" data-category="la-cruz">
+                <button type="button" class="filter-btn" data-category="la-cruz">
                     <i class="fa-solid fa-cross"></i> La Cruz
                 </button>
-                <button class="filter-btn" data-category="zonas-turisticas">
-                    <i class="fa-solid fa-camera"></i> Zonas Turísticas
+                <button type="button" class="filter-btn" data-category="zonas-turisticas">
+                    <i class="fa-solid fa-camera"></i> Zonas y Shopping
                 </button>
-                <button class="filter-btn" data-category="miradores">
+                <button type="button" class="filter-btn" data-category="miradores">
                     <i class="fa-solid fa-binoculars"></i> Miradores
                 </button>
-                <button class="filter-btn" data-category="plazas">
+                <button type="button" class="filter-btn" data-category="plazas">
                     <i class="fa-solid fa-tree"></i> Plazas
                 </button>
-                <button class="filter-btn" data-category="restaurants">
+                <button type="button" class="filter-btn" data-category="restaurants">
                     <i class="fa-solid fa-utensils"></i> Restaurants
                 </button>
-                <button class="filter-btn" data-category="comidas">
+                <button type="button" class="filter-btn" data-category="comidas">
                     <i class="fa-solid fa-fire-burner"></i> Comidas
                 </button>
-                <button class="filter-btn" data-category="comida-rapida">
+                <button type="button" class="filter-btn" data-category="comida-rapida">
                     <i class="fa-solid fa-burger"></i> Comida Rápida
                 </button>
-                <button class="filter-btn" data-category="bares">
+                <button type="button" class="filter-btn" data-category="bares">
                     <i class="fa-solid fa-beer-mug-empty"></i> Bares
                 </button>
-                <button class="filter-btn" data-category="disco">
+                <button type="button" class="filter-btn" data-category="disco">
                     <i class="fa-solid fa-music"></i> Disco / Teatros
                 </button>
-                <button class="filter-btn" data-category="supermercados">
+                <button type="button" class="filter-btn" data-category="supermercados">
                     <i class="fa-solid fa-cart-shopping"></i> Supermercados
                 </button>
-                <button class="filter-btn" data-category="kioscos">
+                <button class="filter-btn" data-category="locales-wo">Locales WO</button>
+                <button type="button" class="filter-btn" data-category="kioscos">
                     <i class="fa-solid fa-store"></i> Kioscos
                 </button>
             </div>
 
             <!-- Grilla de Tarjetas -->
-            <div class="places-grid" id="placesGrid">
+            <p id="place-count" aria-live="polite"></p><div class="places-grid" id="placesGrid">
                 <!-- Se genera dinámicamente desde app.js -->
-            </div>
+            </div><button id="more-places" class="action-btn btn-contact" hidden>Ver más lugares</button>
         </div>
+    </section>
+
+    <!-- =========================================================
+         MAPA 3D INTERACTIVO REAL DEL SHOPPING WO (4 NIVELES EN "L")
+         ========================================================= -->
+    <section id="mapa-3d" class="section map3d-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Explorá el Shopping WO</h2>
+                <p>Elegí un nivel o buscá un servicio para verlo en el plano del shopping.</p>
+            </div>
+            <div class="wo-explorer">
+                <div class="wo-toolbar"><input type="hidden" id="wo-floor" value="0"><div class="wo-floors" aria-label="Niveles"><button data-wo-floor="0">Planta baja</button><button data-wo-floor="1">Nivel 1</button><button data-wo-floor="2">Nivel 2</button><button data-wo-floor="3">Nivel 3</button><button data-wo-floor="all">Todos</button></div>
+                <button id="wo-left" aria-label="Girar a la izquierda">↶</button><button id="wo-right" aria-label="Girar a la derecha">↷</button><button id="wo-minus" aria-label="Alejar">−</button><button id="wo-plus" aria-label="Acercar">+</button><button id="wo-reset">Centrar</button></div>
+                <div class="wo-layout"><div><svg id="wo-stage" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid meet" tabindex="0" aria-label="Plano del WO. Flechas izquierda y derecha para girar, más y menos para acercar."></svg>
+                <p class="wo-help">Arrastrá para girar. Con zoom, arrastrá para recorrer el piso. Tocá un local para abrir su ficha.</p></div>
+                <aside class="wo-directory"><label for="wo-query">Buscar en todo el WO</label><input id="wo-query" type="search" placeholder="Ej. Maja Morena, cine, baños"><div id="wo-detail" aria-live="polite"></div><div id="wo-results"></div><a href="img/wo-oficial.svg" target="_blank" rel="noopener">Ver plano original ↗</a></aside></div></div></div>
     </section>
 
     <!-- Guía Dinámica: ¿Qué hacer primero? -->
@@ -227,16 +244,16 @@
             </div>
 
             <div class="planner-tabs reveal">
-                <button class="tab-btn active" data-plan="dia1">
+                <button type="button" class="tab-btn active" data-plan="dia1">
                     <i class="fa-solid fa-sun"></i> Primer Día
                 </button>
-                <button class="tab-btn" data-plan="aventura">
+                <button type="button" class="tab-btn" data-plan="aventura">
                     <i class="fa-solid fa-person-hiking"></i> Aventura y Miradores
                 </button>
-                <button class="tab-btn" data-plan="noche">
+                <button type="button" class="tab-btn" data-plan="noche">
                     <i class="fa-solid fa-moon"></i> Tarde / Noche
                 </button>
-                <button class="tab-btn" data-plan="familia">
+                <button type="button" class="tab-btn" data-plan="familia">
                     <i class="fa-solid fa-ice-cream"></i> Paseo en Familia
                 </button>
             </div>
@@ -331,6 +348,9 @@
         </div>
     </footer>
 
+    <script src="fotos-locales.js"></script>
+    <script src="catalogo.js"></script>
     <script src="app.js"></script>
+<script src="wo.js"></script>
 </body>
 </html>

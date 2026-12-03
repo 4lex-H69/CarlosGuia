@@ -1,0 +1,46 @@
+<!doctype html><html lang="es-AR" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comunidad · CarlosGuia</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"><link rel="stylesheet" href="vendor/fa/css/all.min.css"><link rel="stylesheet" href="styles.css"></head><body class="community">
+<header class="forum-nav"><a class="logo" href="index.html"><i class="fa-solid fa-mountain-sun"></i> VCP<span>Guía</span></a><a class="action-btn btn-contact" href="index.html#lugares">← Lugares</a><a href="foro.html">Comunidad VCP</a><button id="open-moderation" class="action-btn btn-contact" hidden><i class="fa-solid fa-shield-halved"></i> Moderación</button><button id="account-toggle" class="action-btn btn-contact" hidden><i class="fa-regular fa-user"></i> <span>Mi cuenta</span></button></header>
+<main><div class="forum-hero"><h1 id="headline">Comunidad de Carlos Paz</h1><p id="location-info"></p><div id="place-links"></div></div>
+<div id="forum-account-status" class="forum-account-status" hidden><span id="account-status-text"></span><button id="account-cta" class="action-btn btn-contact">Ingresar o registrarme</button></div>
+<div class="forum-columns"><section aria-label="Publicaciones"><div class="forum-feed-head"><h2>Experiencias</h2><button type="button" id="browse" class="forum-picker">Explorar lugares <span aria-hidden="true">⌕</span></button></div><div id="feed" aria-live="polite"></div><button id="next" hidden>Ver publicaciones anteriores</button></section>
+<aside><h2>Compartí tu visita</h2><p id="mode"></p><form id="publish"><div id="forum-destination"><label for="destination">Lugar</label><input id="destination" type="hidden"><button type="button" id="pick-destination" class="forum-picker">Elegí un lugar <span aria-hidden="true">⌕</span></button></div>
+<label>Tu apodo<input id="alias" required maxlength="40" autocomplete="nickname"></label>
+<label>Tu experiencia<textarea id="story" rows="4" required maxlength="1800" placeholder="¿Qué te gustó? ¿Qué conviene saber antes de ir?"></textarea></label>
+<fieldset class="rating-field"><legend>Valoración opcional</legend><input id="stars" type="hidden">
+<div id="rating" class="rating-stars" aria-label="Valoración">
+<button type="button" data-stars="1" aria-label="1 estrella">★</button><button type="button" data-stars="2" aria-label="2 estrellas">★</button><button type="button" data-stars="3" aria-label="3 estrellas">★</button><button type="button" data-stars="4" aria-label="4 estrellas">★</button><button type="button" data-stars="5" aria-label="5 estrellas">★</button>
+</div><output id="rating-text">Sin puntaje</output></fieldset>
+<div class="photo-control"><p>Foto opcional</p><div class="photo-actions">
+<button id="take-photo" type="button"><i class="fa-solid fa-camera" aria-hidden="true"></i> Cámara</button>
+<button id="choose-photo" type="button"><i class="fa-regular fa-images" aria-hidden="true"></i> Galería</button></div>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="photo" type="file" accept="image/*" hidden>
+<div id="photo-preview" hidden><img id="preview-image" alt="Vista previa de tu foto"><button type="button" id="remove-photo">Quitar foto</button></div></div><button>Publicar experiencia</button><p id="notice" role="status"></p></form></aside></div></main>
+<dialog id="account-dialog" class="forum-dialog">
+    <div class="picker-header"><h2>Mi cuenta</h2><button type="button" aria-label="Cerrar" data-close>×</button></div>
+    <div id="account-signed" hidden><p id="account-email"></p><button id="sign-out" class="action-btn btn-contact">Cerrar sesión</button></div>
+    <div id="account-guest">
+        <div class="account-tabs"><button id="tab-login" type="button" aria-pressed="true">Ingresar</button><button id="tab-register" type="button" aria-pressed="false">Crear cuenta</button></div>
+        <form id="account-form">
+            <label>Correo electrónico <input id="login-email" type="email" autocomplete="email" required maxlength="254"></label>
+            <label>Contraseña <input id="login-password" type="password" autocomplete="current-password" required></label>
+            <button id="account-submit">Ingresar</button>
+        </form>
+    </div>
+    <p id="account-notice" role="status"></p>
+</dialog>
+<dialog id="moderation-dialog" class="forum-dialog">
+    <div class="picker-header"><h2>Moderación</h2><button type="button" aria-label="Cerrar" data-close>×</button></div>
+    <p>Podés moderar reseñas y comentarios desde su tarjeta.</p>
+    <form id="account-search"><label>Buscar una cuenta por correo <input id="admin-query" type="search" maxlength="254"></label><button>Buscar</button></form>
+    <div id="admin-accounts"></div>
+    <button type="button" id="admin-next" hidden>Ver más cuentas</button>
+    <p id="moderation-notice" role="status"></p>
+</dialog>
+<dialog id="reason-dialog" class="forum-dialog">
+    <div class="picker-header"><h2 id="reason-heading">Acción de moderación</h2><button type="button" aria-label="Cerrar" data-close>×</button></div>
+    <form id="reason-form"><label>Motivo <textarea id="reason-text" maxlength="300" required rows="3"></textarea></label><button id="reason-submit">Confirmar</button></form>
+    <p id="reason-notice" role="status"></p>
+</dialog>
+<dialog id="camera-dialog"><div class="picker-header"><h2>Cámara</h2><button type="button" id="close-camera" aria-label="Cerrar cámara">×</button></div><video id="camera-video" autoplay muted playsinline></video><button type="button" id="capture-photo" class="action-btn btn-map">Sacar foto</button></dialog><dialog id="place-picker"><div class="picker-header"><h2>Elegí un lugar</h2><button type="button" id="picker-close" aria-label="Cerrar">×</button></div><label for="picker-query">Buscar por nombre o dirección</label><input id="picker-query" type="search" placeholder="Ej. Mostaza o 9 de Julio"><div id="picker-list"></div></dialog>
+<script src="fotos-locales.js"></script><script src="catalogo.js"></script><script src="foro-config.js"></script><script src="vendor/supabase.js"></script><script src="foro.js"></script></body></html>
