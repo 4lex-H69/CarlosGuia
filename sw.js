@@ -1,7 +1,8 @@
-const CACHE_NAME = "vcp-guia-offline-v9";
+const CACHE_NAME = "vcp-guia-offline-v10";
 const ASSETS_TO_CACHE = [
     "./",
     "./index.html",
+    "./privacidad.html",
     "./styles.css",
     "./app.js", "./publicidad.js", "./catalogo.js", "./fotos-locales.js", "./foro.html", "./foro.js", "./foro-config.js", "./vendor/supabase.js",
     "./vendor/fa/css/all.min.css", "./vendor/fa/webfonts/fa-solid-900.woff2", "./vendor/fa/webfonts/fa-regular-400.woff2", "./vendor/fa/webfonts/fa-brands-400.woff2",
