@@ -209,6 +209,30 @@
     function openAccount(){if(!accountDialog.open)accountDialog.showModal();}
     $('account-toggle').onclick=openAccount;$('account-cta').onclick=openAccount;
 
+    const googleSignIn=$('google-sign-in');
+    const authRedirect=new URL(location.pathname,location.origin).href;
+    googleSignIn.onclick=()=>action(googleSignIn,$('account-notice'),async()=>{
+        const {error}=await client.auth.signInWithOAuth({
+            provider:'google',
+            options:{redirectTo:authRedirect}
+        });
+        if(error)throw error;
+    });
+
+    async function showGoogleIfEnabled(){
+        try{
+            const response=await fetch(cfg.url.replace(/\/$/,'')+'/auth/v1/settings',{
+                headers:{apikey:cfg.publicKey},
+                cache:'no-store'
+            });
+            if(!response.ok)return;
+            const settings=await response.json();
+            googleSignIn.hidden=settings.external?.google!==true;
+        }catch{
+            // El acceso por correo sigue disponible si el proveedor no se puede consultar.
+        }
+    }
+
     let registering=false;
     function authMode(create){
         registering=create;
@@ -224,9 +248,8 @@
         e.preventDefault();
         action($('account-submit'),$('account-notice'),async()=>{
             const credentials={email:$('login-email').value.trim(),password:$('login-password').value};
-            const redirect=new URL(location.pathname,location.origin).href;
             const result=registering
-                ? await client.auth.signUp({...credentials,options:{emailRedirectTo:redirect}})
+                ? await client.auth.signUp({...credentials,options:{emailRedirectTo:authRedirect}})
                 : await client.auth.signInWithPassword(credentials);
             if(result.error)throw result.error;
             $('login-password').value='';
@@ -262,7 +285,7 @@
         $('account-status-text').textContent=access.ban_reason
             ? 'Cuenta bloqueada para participar. Motivo: '+access.ban_reason
             : access.registered ? 'Sesión iniciada'+(access.admin?' · Administración':'')
-            : 'Creá una cuenta con tu correo para publicar y comentar.';
+            : 'Ingresá o creá una cuenta para publicar y comentar.';
         await loadFeed(true);
     }
 
@@ -326,6 +349,7 @@
             client=window.supabase.createClient(cfg.url,cfg.publicKey);
             $('account-toggle').hidden=false;
             $('forum-account-status').hidden=false;
+            void showGoogleIfEnabled();
             client.auth.onAuthStateChange((event,session)=>{
                 if(event!=='TOKEN_REFRESHED')setTimeout(()=>updateSession(session?.user),0);
             });
