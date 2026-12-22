@@ -30,6 +30,15 @@ function offline(action,d){
   if(p.round.ex===0&&d.secs===60)p.best=Math.max(p.best,d.reps)
   delete p.round
  }
+ if(action==='correct'){
+  const r=p.history.find(v=>v.id===d.id&&v.ex===0)
+  if(!r||!Number.isInteger(d.reps)||d.reps<0||d.reps>2*r.secs)throw Error('Revisá la cantidad ingresada')
+  r.detected??=r.reps
+  r.reps=d.reps
+  r.manual=true
+  p.coins+=Math.max(0,d.reps-(r.credited??r.detected))
+  r.credited=Math.max(r.credited??r.detected,d.reps)
+ }
  if(action==='equip'){
   const cost=p.owned&(1<<d.i)?0:p.prices[d.i]
   if(cost>p.coins)throw Error('Faltan monedas')

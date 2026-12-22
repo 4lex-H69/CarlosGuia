@@ -1,6 +1,6 @@
-import {request,login,logout} from './cloud.js'
+import {request,login,logout} from './cloud.js?v=2'
 import {avatar,skins,colors} from './avatar.js'
-import {Counter,illustration,names,hints} from './counter.js'
+import {Counter,illustration,names,hints} from './counter.js?v=2'
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),nav=$('nav'),wallet=$('#wallet')
 let player,dispose,tab=0,ex=0,detector,camera,round,seq=0,ctx,lock
 const paths=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M4 8V16M7 5V19M7 12H17M17 5V19M20 8V16','M5 3L20 18M16 21L22 15M19 3L4 18M2 15L8 21','M3 8L5 3H19L21 8L19 12V21H5V12ZM3 8H21','M12 3A4 4 0 1 0 12.01 3M4 21Q4 14 12 14T20 21']
@@ -32,7 +32,7 @@ function render(t=tab,preview=player.skin){
  if(t===2&&player.local)main.innerHTML='<h1>Desafío personal</h1><p>Tu récord local es de '+best+' flexiones en 60 segundos. Intentá superarlo.</p>'+btn('ex0','Entrenar con cámara')
  if(t===3)main.innerHTML='<h1>Armería</h1>'+hero(preview,n)+skins.map((v,i)=>`<div class="card row"><button data-act="see${i}"><span class=dot style="background:${colors[i]}"></span>${v}</button><button data-act="buy${i}" ${skin===i||(!(owned&1<<i)&&prices[i]>player.coins)?'disabled':''}>${skin===i?'En uso':owned&1<<i?'Equipar':'◉ '+prices[i]}</button></div>`).join('')+'<p>Tocá el nombre para ver la armadura. Al comprarla queda equipada.</p>'
  if(t===4){
- main.innerHTML=`<h1>${who(uid)}</h1><p>${linked?'Sesión iniciada con Google':'Invitado · Datos del navegador'}</p>${metrics}<div class=card><small>Tu cuenta</small><p>${player.local?'Progreso solo en este dispositivo. Las series locales quedan separadas de la clasificación y de la cuenta online.':'Series y compras guardadas en Supabase.'} La cámara se procesa en tu teléfono.</p><div id=google></div></div><h2>Actividad</h2>`+stats([[Math.round(history.reduce((s,h)=>s+h.secs,0)/60),'Minutos'],[new Set(history.map(h=>day(h.start))).size,'Días activos'],[n*4,'XP']])+btn('export','Descargar mi historial')+(history.map(h=>`<div class="row card"><div>${names[h.ex]}<p>${day(h.start)} · ${h.secs} s</p></div><b>${h.reps} reps</b></div>`).join('')||'<p>Completá tu primera serie para verla acá.</p>')+'<details><summary>Instalar en el celular</summary><p>En Chrome para Android, elegí Instalar aplicación o Agregar a pantalla principal. En Safari para iPhone, Compartir y luego Agregar a inicio. Descargá primero el historial local.</p></details>'
+ main.innerHTML=`<h1>${who(uid)}</h1><p>${linked?'Sesión iniciada con Google':'Invitado · Datos del navegador'}</p>${metrics}<div class=card><small>Tu cuenta</small><p>${player.local?'Progreso solo en este dispositivo. Las series locales quedan separadas de la clasificación y de la cuenta online.':'Series y compras guardadas en Supabase.'} La cámara se procesa en tu teléfono.</p><div id=google></div></div><h2>Actividad</h2>`+stats([[Math.round(history.reduce((s,h)=>s+h.secs,0)/60),'Minutos'],[new Set(history.map(h=>day(h.start))).size,'Días activos'],[n*4,'XP']])+btn('export','Descargar mi historial')+(history.map((h,i)=>`<div class="row card"><div>${names[h.ex]}<p>${day(h.start)} · ${h.secs} s</p></div><b>${h.reps} reps${h.manual?' · manual':''}</b>${player.local&&h.ex===0?btn('edit'+i,'Corregir',''):''}</div>`).join('')||'<p>Completá tu primera serie para verla acá.</p>')+'<details><summary>Instalar en el celular</summary><p>En Chrome para Android, elegí Instalar aplicación o Agregar a pantalla principal. En Safari para iPhone, Compartir y luego Agregar a inicio. Descargá primero el historial local.</p></details>'
  googleButton()
  }
  if(player.local&&[0,2].includes(t))main.insertAdjacentHTML('afterbegin','<div class="card"><small>Modo local</small><p>'+(player.linked?'Google conectado. La clasificación espera la activación de las tablas de REP UP.':'Practicá en este dispositivo. Entrá con Google para consultar el modo online.')+'</p>'+btn(player.linked?'profile':'login',player.linked?'Ver perfil':'Continuar con Google','')+'</div>')
@@ -44,7 +44,7 @@ function googleButton(){
 }
 function setup(i){
  ex=i;dispose?.()
- main.innerHTML=`<h1>${names[i]}</h1><div class=card><small>Inicio → movimiento</small><div class=row>${illustration(i)}${illustration(i,true)}</div><p>${hints[i]}</p></div><p>Encuadrá el cuerpo completo con luz de frente. Probá con el teléfono horizontal para las flexiones. El conteo es orientativo.</p>${i===0&&!player.local?'<p>Una serie de 60 s con repeticiones publica tu marca bajo el alias '+who(player.uid)+'.</p>':''}<select id=facing><option value=user>Frontal</option><option value=environment>Trasera</option></select>${btn('camera','Preparar cámara')}${btn('train','Volver','')}`
+ main.innerHTML=`<h1>${names[i]}</h1><div class=card><small>Inicio → movimiento</small><div class=row>${illustration(i)}${illustration(i,true)}</div><p>${hints[i]}</p></div><p>${i===0?'Apoyá el celular horizontal, de costado y cerca del piso. Mostrá el hombro, el codo y la muñeca. Esperá el tono de inicio. Cada repetición suena.':'Encuadrá el cuerpo completo con luz de frente.'} El conteo es orientativo.</p>${i===0&&!player.local?'<p>Una serie de 60 s con repeticiones publica tu marca bajo el alias '+who(player.uid)+'.</p>':''}<select id=facing><option value=user>Frontal</option><option value=environment>Trasera</option></select>${btn('camera','Preparar cámara')}${btn('train','Volver','')}`
 }
 function release(){
  seq++;camera?.getTracks().forEach(t=>t.stop());camera=null;lock?.release();lock=null
@@ -69,7 +69,7 @@ async function prepare(){
  detector=await loading
  }
  if(id!==seq)return
- main.innerHTML=`<div class=row><div><small>${names[ex]}</small><h1 id=reps>0 reps</h1></div><h1 id=clock>60 s</h1></div><canvas id=feed></canvas><h2 id=cue></h2><div id=actions>${btn('go','Iniciar · 5 s para ubicarte')}${btn('cancel','Volver','')}</div><video playsinline muted></video>`
+ main.innerHTML=`<div class=row><div><small>${names[ex]}</small><h1 id=reps>0 reps</h1></div><h1 id=clock>60 s</h1></div><canvas id=feed></canvas><h2 id=cue></h2><div id=actions>${btn('go',ex===0?'Iniciar al detectar la postura':'Iniciar · 5 s para ubicarte')}${btn('cancel','Volver','')}</div><video playsinline muted></video>`
  const c=$('#feed'),g=c.getContext('2d')
  main.append(video)
  round={id:null,count:new Counter(ex),start:0}
@@ -91,8 +91,14 @@ async function prepare(){
  g.stroke()
  }
  const n=round.count.reps
- const cue=round.id?round.count.step(p,w,h,now):p?'Cuerpo detectado':'Buscando tu postura…'
- if(n!==round.count.reps){$('#reps').textContent=(n+1)+' reps';beep(650)}
+ let cue=round.id||ex===0?round.count.step(p,w,h,now):p?'Cuerpo detectado':'Buscando tu postura…'
+ if(ex===0&&!round.id){
+   if(round.count.ready&&round.armed&&!round.busy)startRound(id)
+   if(round.count.ready)cue=round.armed?'Preparando la serie…':'Postura lista'
+   else if(round.armed)cue='Reloj detenido · '+cue
+ }
+ if(round.id&&ex===0&&!round.count.ready&&now-(round.alertAt||0)>3500){beep(170);round.alertAt=now}
+ if(round.id&&n!==round.count.reps){$('#reps').textContent=(n+1)+(n?' reps':' rep');beep(650)}
  $('#cue').textContent=cue+(round.rival?' · Meta '+(round.rival.score+1):'')
  }
  requestAnimationFrame(safeLoop)
@@ -106,17 +112,23 @@ async function go(){
  const id=seq
  if(window.AudioContext){ctx??=new AudioContext();ctx.resume()}
  $('#actions').innerHTML=btn('cancel','Cancelar','')
- round.start=performance.now()+5000
+ round.count.reset();round.count.reps=0
+ if(ex===0){round.armed=true;$('#clock').textContent='En espera'}
+ else round.start=performance.now()+5000
  try{const l=await navigator.wakeLock?.request('screen');if(seq===id)lock=l;else l?.release()}catch{}
- setTimeout(async()=>{
+ if(ex!==0)setTimeout(()=>startRound(id),Math.max(0,round.start-performance.now()))
+}
+async function startRound(id){
  if(seq!==id)return
+ round.busy=true
  try{
  const r=await api('start',{ex})
  if(seq!==id)return
+ round.count.reps=0
  Object.assign(round,r,{start:performance.now()});beep(430)
  $('#actions').innerHTML=btn('stop','Terminar serie')
  }catch(e){release();render(1);error(e)}
- },Math.max(0,round.start-performance.now()))
+
 }
 function pendingKey(){return 'repup-pending-'+player.uid+'-'+(player.linked?'linked':'guest')}
 function finish(secs){
@@ -132,7 +144,7 @@ async function save(){
  await api('finish',data);localStorage.removeItem(pendingKey())
  const r=player.history[0],bonus=r.rival!==null&&r.secs===60&&r.reps>r.rival
  render(0)
- alertBox(`<small>${bonus?'¡Duelo ganado!':'Serie guardada'}</small><h1>${data.reps} reps</h1><p>${data.secs} segundos · +${data.reps*4} XP · +${data.reps+(bonus?10:0)} monedas</p><p>Descansá antes de la próxima serie.</p>`)
+ alertBox(`<small>${bonus?'¡Duelo ganado!':'Serie guardada'}</small><h1>${data.reps} ${data.reps===1?'rep':'reps'}</h1><p>${data.secs} segundos · +${data.reps*4} XP · +${data.reps+(bonus?10:0)} monedas</p><p>Descansá antes de la próxima serie.</p>${player.local&&r.ex===0?btn('edit0','Corregir repeticiones'):''}`)
  }catch{main.innerHTML='<h2>Serie pendiente</h2><p>Revisá tu conexión.</p>'+btn('save','Reintentar')+btn('discard','Descartar serie','')}
 }
 wallet.onclick=()=>render(3)
@@ -146,6 +158,16 @@ document.onclick=async e=>{
  if(a.startsWith('see'))return render(3,+a[3])
  if(a.startsWith('buy')){b.disabled=true;await api('equip',{i:+a[3]});return render(3)}
  if(a==='profile')render(4)
+ if(a.startsWith('edit')){
+ const i=Number(a.slice(4)),r=player.history[i]
+ alertBox('<h2>Corregir flexiones</h2><p>Serie de '+r.secs+' s. Anotá el total que hiciste. Solo se guarda en este dispositivo y queda fuera del ranking.</p><input type=number inputmode=numeric min=0 max="'+(2*r.secs)+'" value="'+r.reps+'">'+btn('fix'+i,'Guardar total'))
+ modal.querySelector('input').select()
+ }
+ if(a.startsWith('fix')){
+ const r=player.history[Number(a.slice(3))]
+ await api('correct',{id:r.id,reps:modal.querySelector('input').valueAsNumber})
+ modal.close();render(4)
+ }
  if(a==='train')render(1)
  if(a==='camera')await prepare()
  if(a==='cancel'){release();render(1)}
