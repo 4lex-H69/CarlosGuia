@@ -1,4 +1,11 @@
 (() => {
+    // Only handle a PKCE return started by REP UP in this tab.
+    const repCode=new URL(location.href).searchParams.get('code');
+    if(repCode && sessionStorage.getItem('repup-login') && Date.now()-Number(sessionStorage.getItem('repup-login'))<900000 && localStorage.getItem('repup-v1-code-verifier')){
+        sessionStorage.removeItem('repup-login');
+        location.replace('./repup/?code='+encodeURIComponent(repCode));
+        return;
+    }
     const $=id=>document.getElementById(id);
     const make=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
     const url=new URL(location.href), placeId=url.searchParams.get('lugar');
